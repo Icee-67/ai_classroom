@@ -1,0 +1,12 @@
+# Student & runtime uploads
+uploads/avatars/
+uploads/submissions/
+uploads/audio/
+uploads/satisfaction_data.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
