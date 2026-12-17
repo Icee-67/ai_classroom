@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Block Quest — เกมเติมคำสั่ง Python ครบ 4 บท (10 ด่าน)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-code: #0a0e14;
+      --bg-elevated: #1c222b;
+      --border: #30363d;
+      --border-strong: #484f58;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --py-blue: #58a6ff;
+      --py-yellow: #ffd43b;
+      --accent-green: #3fb950;
+      --accent-purple: #bc8cff;
+      --accent-red: #ff7b72;
+      --accent-orange: #ffa657;
+      --accent-cyan: #79c0ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+
+    body {
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(88, 166, 255, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(188, 140, 255, 0.07), transparent 38%),
+        var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--py-blue), var(--accent-purple));
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 14px rgba(88, 166, 255, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-primary);
+    }
+
+    .pill.score-pill {
+      border-color: rgba(255, 212, 59, 0.45);
+      background: rgba(255, 212, 59, 0.1);
+      color: var(--py-yellow);
+      font-weight: 600;
+    }
+
+    .btn {
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--py-blue);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2ea043, #3fb950);
+      border-color: #3fb950;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(63, 185, 80, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      border-color: #7ee787;
+    }
+
+    .btn-blue {
+      background: rgba(88, 166, 255, 0.16);
+      border-color: rgba(88, 166, 255, 0.5);
+      color: var(--py-blue);
+      font-weight: 600;
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background: rgba(88, 166, 255, 0.26);
+    }
+
+    .btn-warn {
+      background: rgba(255, 212, 59, 0.12);
+      border-color: rgba(255, 212, 59, 0.45);
+      color: var(--py-yellow);
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background: rgba(255, 212, 59, 0.22);
+    }
+
+    .btn-active {
+      background: rgba(188, 140, 255, 0.18);
+      border-color: var(--accent-purple);
+      color: var(--accent-purple);
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Level Stepper */
+    .level-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .level-node {
+      flex: 1;
+      min-width: 72px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text-secondary);
+      font-family: 'Prompt', sans-serif;
+      transition: all 0.16s ease;
+    }
+
+    .level-node .lv-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .level-node .lv-tag {
+      font-size: 0.68rem;
+      opacity: 0.85;
+    }
+
+    .level-node.is-current {
+      border-color: var(--py-blue);
+      background: rgba(88, 166, 255, 0.14);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    .level-node.is-done {
+      border-color: rgba(63, 185, 80, 0.55);
+      background: rgba(63, 185, 80, 0.12);
+      color: #7ee787;
+    }
+
+    .level-node.is-locked {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* Workspace Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      background: rgba(88, 166, 255, 0.14);
+      color: var(--py-blue);
+    }
+    .badge.ch2 { background: rgba(188, 140, 255, 0.14); color: var(--accent-purple); border-color: rgba(188, 140, 255, 0.35); }
+    .badge.ch3 { background: rgba(255, 166, 87, 0.14); color: var(--accent-orange); border-color: rgba(255, 166, 87, 0.35); }
+    .badge.ch4 { background: rgba(63, 185, 80, 0.14); color: var(--accent-green); border-color: rgba(63, 185, 80, 0.35); }
+    .badge.mode { background: rgba(255, 212, 59, 0.12); color: var(--py-yellow); border-color: rgba(255, 212, 59, 0.38); }
+    .badge.diff-easy { background: rgba(63, 185, 80, 0.14); color: #7ee787; border-color: rgba(63, 185, 80, 0.35); }
+    .badge.diff-med { background: rgba(255, 212, 59, 0.14); color: var(--py-yellow); border-color: rgba(255, 212, 59, 0.4); }
+    .badge.diff-hard { background: rgba(255, 123, 114, 0.14); color: var(--accent-red); border-color: rgba(255, 123, 114, 0.4); }
+
+    .panel-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mission-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .mission-desc {
+      font-size: 0.96rem;
+      color: #c9d1d9;
+      line-height: 1.6;
+    }
+
+    .hint-box {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(255, 212, 59, 0.1);
+      border-left: 4px solid var(--py-yellow);
+      color: #ffe58f;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .hint-box.show { display: block; }
+
+    /* Code Canvas (Inline Blank Mode) */
+    .code-stage {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-stage-head {
+      background: #161b22;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .code-lines {
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-size: 1.02rem;
+      line-height: 2.15;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: center;
+      white-space: pre;
+      min-height: 36px;
+    }
+
+    .line-no {
+      width: 28px;
+      flex-shrink: 0;
+      color: #484f58;
+      font-size: 0.82rem;
+      user-select: none;
+      text-align: right;
+      padding-right: 12px;
+    }
+
+    .code-text {
+      color: #e6edf3;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      white-space: pre;
+    }
+
+    /* Inline Drop Slot */
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      height: 32px;
+      padding: 0 10px;
+      margin: 0 3px;
+      border-radius: 8px;
+      border: 2px dashed rgba(88, 166, 255, 0.55);
+      background: rgba(88, 166, 255, 0.08);
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      vertical-align: middle;
+    }
+
+    .blank-slot.is-over {
+      border-color: var(--py-yellow);
+      background: rgba(255, 212, 59, 0.18);
+      transform: scale(1.04);
+    }
+
+    .blank-slot.is-filled {
+      border-style: solid;
+      border-color: var(--py-blue);
+      background: rgba(88, 166, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .blank-slot.is-filled.tok-kw { border-color: rgba(255, 123, 114, 0.75); background: rgba(255, 123, 114, 0.16); color: #ffa198; }
+    .blank-slot.is-filled.tok-fn { border-color: rgba(188, 140, 255, 0.75); background: rgba(188, 140, 255, 0.16); color: #d2a8ff; }
+    .blank-slot.is-filled.tok-op { border-color: rgba(88, 166, 255, 0.75); background: rgba(88, 166, 255, 0.16); color: #79c0ff; }
+    .blank-slot.is-filled.tok-val { border-color: rgba(255, 166, 87, 0.75); background: rgba(255, 166, 87, 0.16); color: #ffa657; }
+
+    /* Block Bank */
+    .bank-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .bank-title {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .block-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      min-height: 44px;
+    }
+
+    .code-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #0d1117;
+      color: #ffffff;
+      cursor: grab;
+      user-select: none;
+      transition: all 0.15s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .code-chip:hover {
+      transform: translateY(-2px);
+      border-color: var(--py-yellow);
+    }
+
+    .code-chip:active { cursor: grabbing; }
+    .code-chip.is-used { opacity: 0.32; pointer-events: none; }
+
+    .code-chip.tok-kw { border-color: rgba(255, 123, 114, 0.65); color: #ff7b72; background: rgba(255, 123, 114, 0.1); }
+    .code-chip.tok-fn { border-color: rgba(188, 140, 255, 0.65); color: #d2a8ff; background: rgba(188, 140, 255, 0.1); }
+    .code-chip.tok-op { border-color: rgba(88, 166, 255, 0.65); color: #79c0ff; background: rgba(88, 166, 255, 0.1); }
+    .code-chip.tok-val { border-color: rgba(255, 166, 87, 0.65); color: #ffa657; background: rgba(255, 166, 87, 0.1); }
+
+    /* Parsons Problem Mode (Q8 - Q10) */
+    .parsons-zone {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 220px;
+      background: var(--bg-code);
+    }
+
+    .parsons-zone.is-over {
+      background: rgba(88, 166, 255, 0.08);
+      outline: 2px dashed var(--py-blue);
+      outline-offset: -4px;
+    }
+
+    .parsons-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      padding: 28px 16px;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    .parsons-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #161b22;
+      border: 1px solid var(--border-strong);
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-size: 0.93rem;
+      color: #e6edf3;
+      cursor: grab;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .parsons-line:hover {
+      border-color: var(--py-blue);
+      background: #1c2330;
+    }
+
+    .parsons-line-code {
+      white-space: pre;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .indent-guide {
+      color: rgba(88, 166, 255, 0.35);
+      user-select: none;
+    }
+
+    .parsons-ctrls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    .mini-btn:hover { border-color: var(--py-blue); color: #ffffff; }
+    .mini-btn.del:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+    .parsons-bank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Right Panel: Target Output + Terminal + Feedback */
+    .terminal-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .terminal-head {
+      padding: 9px 14px;
+      background: #161b22;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .terminal-pre {
+      padding: 13px 15px;
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 76px;
+      color: #a5d6ff;
+    }
+
+    .terminal-pre.is-actual { color: #7ee787; }
+    .terminal-pre.is-error { color: #ffa198; }
+    .terminal-pre.is-placeholder { color: var(--text-secondary); font-family: 'Prompt', sans-serif; font-size: 0.88rem; }
+
+    .feedback-box {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok {
+      background: rgba(63, 185, 80, 0.12);
+      border: 1px solid rgba(63, 185, 80, 0.45);
+      color: #c2f7d0;
+    }
+    .feedback-box.err {
+      background: rgba(255, 123, 114, 0.1);
+      border: 1px solid rgba(255, 123, 114, 0.4);
+      color: #ffc1ba;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals (Start Profile & Final Summary Certificate) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-card.wide { max-width: 720px; }
+
+    .modal-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      color: #c9d1d9;
+      font-weight: 500;
+    }
+
+    .form-input {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      color: #ffffff;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .form-input:focus { border-color: var(--py-blue); }
+
+    /* Summary / Certificate Card */
+    .cert-banner {
+      background: linear-gradient(135deg, rgba(88, 166, 255, 0.16), rgba(188, 140, 255, 0.16), rgba(63, 185, 80, 0.16));
+      border: 1px solid rgba(255, 212, 59, 0.45);
+      border-radius: 14px;
+      padding: 18px 20px;
+      text-align: center;
+    }
+
+    .cert-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--py-yellow);
+      margin: 6px 0;
+    }
+
+    .cert-meta {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: #e6edf3;
+      margin-top: 8px;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: var(--bg-code);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: rgba(88, 166, 255, 0.12);
+      color: var(--py-blue);
+    }
+
+    .summary-table tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 960px) {
+      .game-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 10px 14px; }
+      .container { padding: 14px 12px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🧩</div>
+      <div>
+        <div class="brand-title">Python Block Quest (บทที่ 1–4)</div>
+        <div class="brand-sub">เกมลากบล็อกเติมโค้ดและเรียงคำสั่ง Python 10 ด่าน • รันจริงในเบราว์เซอร์</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="studentPill" title="คลิกเพื่อแก้ชื่อนักเรียน" style="cursor:pointer;">👤 <span id="studentNameLabel">นักเรียน</span></span>
+      <span class="pill score-pill">🏆 <span id="totalScoreLabel">0</span> / 1000</span>
+      <button type="button" class="btn" id="soundBtn" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊 เสียง: เปิด</button>
+      <button type="button" class="btn" id="teacherBtn" title="ปลดล็อกทุกด่านสำหรับครูสาธิต">🔓 โหมดครู</button>
+      <button type="button" class="btn btn-blue" id="summaryBtn">📊 สรุปผล</button>
+      <a class="btn" href="python_4chapters_1period.html">📑 กลับสไลด์</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 10-Level Progress Bar -->
+    <nav class="level-bar" id="levelBar" aria-label="รายการด่านทั้ง 10 ข้อ"></nav>
+
+    <!-- Main Game Area -->
+    <div class="game-grid">
+      <!-- Left: Mission + Code Area + Block Bank -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="badges" id="levelBadges"></div>
+          <span style="font-size:0.84rem; color:var(--text-secondary);" id="levelPointsInfo">คะแนนเต็มด่านนี้: 100</span>
+        </div>
+        <div class="panel-body">
+          <div>
+            <h1 class="mission-title" id="missionTitle">กำลังโหลด...</h1>
+            <p class="mission-desc" id="missionDesc"></p>
+          </div>
+
+          <div class="hint-box" id="hintBox"></div>
+
+          <!-- Interactive Code Stage -->
+          <div class="code-stage">
+            <div class="code-stage-head">
+              <span id="fileNameLabel">level_01.py</span>
+              <span id="stageInstruction">ลากหรือคลิกบล็อกด้านล่างมาเติมในช่องว่าง</span>
+            </div>
+            <div id="codeWorkspace"></div>
+          </div>
+
+          <!-- Block Bank -->
+          <div class="bank-box">
+            <div class="bank-title">
+              <span id="bankTitle">🧱 บล็อกคำสั่งสำเร็จรูป (ลากไปวาง หรือ คลิกเพื่อเติมช่องถัดไป)</span>
+              <button type="button" class="btn" id="clearBlocksBtn" style="padding:4px 10px; font-size:0.78rem;">↺ ล้างช่องทั้งหมด</button>
+            </div>
+            <div id="blockBank"></div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="runCheckBtn">▶ รันและตรวจคำตอบ</button>
+            <button type="button" class="btn btn-warn" id="hintBtn">💡 ขอคำใบ้ (-20 คะแนน)</button>
+            <button type="button" class="btn btn-blue" id="nextLevelBtn" style="display:none; margin-left:auto;">ด่านถัดไป →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Target Output + Live Python Output + Feedback -->
+      <aside class="panel">
+        <div class="panel-head">
+          <span style="font-weight:600; color:#ffffff;">🖥️ หน้าจอแสดงผล &amp; ตรวจคำตอบ</span>
+          <span style="font-size:0.8rem; color:var(--text-secondary);">รันจริงด้วย Python 3</span>
+        </div>
+        <div class="panel-body">
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <span>🎯 ผลลัพธ์เป้าหมาย (Expected Output)</span>
+              <span style="color:var(--py-blue);">ต้องได้ตรงตามนี้</span>
+            </div>
+            <pre class="terminal-pre" id="expectedOutPre"></pre>
+          </div>
+
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <span>⚡ ผลลัพธ์จากโค้ดของคุณ (Actual Output)</span>
+              <span id="runStatusLabel" style="color:var(--text-secondary);">รอการรัน...</span>
+            </div>
+            <pre class="terminal-pre is-placeholder" id="actualOutPre">เติมบล็อกให้ครบ แล้วกด "▶ รันและตรวจคำตอบ" เพื่อทดสอบโค้ดจริง</pre>
+          </div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Student Name Modal -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="profileModalTitle">🐍 ยินดีต้อนรับสู่ Python Block Quest!</div>
+      <p style="color:var(--text-secondary); font-size:0.94rem; line-height:1.6;">
+        เกมเติมบล็อกคำสั่ง Python ครบทั้ง 4 บท จำนวน 10 ด่าน (ข้อ 1–7 เติมคำในช่องว่าง, ข้อ 8–10 ลากเรียงบรรทัดโค้ด)<br />
+        กรอกชื่อและห้องเรียนเพื่อบันทึกสถิติไว้บนหน้าสรุปคะแนนสำหรับแคปส่งครูครับ
+      </p>
+      <form id="profileForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="form-group">
+          <label for="inputStudentName">ชื่อ–นามสกุล / ชื่อเล่น</label>
+          <input type="text" id="inputStudentName" class="form-input" placeholder="เช่น ด.ช. ต้นกล้า ใจดี" required />
+        </div>
+        <div class="form-group">
+          <label for="inputStudentClass">ห้อง / เลขที่ (ไม่บังคับ)</label>
+          <input type="text" id="inputStudentClass" class="form-input" placeholder="เช่น ม.2/1 เลขที่ 12" />
+        </div>
+        <div class="action-row" style="justify-content:flex-end; margin-top:6px;">
+          <button type="button" class="btn" id="cancelProfileBtn" style="display:none;">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">🚀 เริ่มเล่นเกม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary / Certificate Modal -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+    <div class="modal-card wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div class="modal-title" id="summaryModalTitle">🏆 ใบสรุปคะแนน Python Block Quest</div>
+        <button type="button" class="btn" id="closeSummaryBtn">✕ ปิด</button>
+      </div>
+      <div class="cert-banner">
+        <div id="certBadgeText" style="font-size:0.95rem; font-weight:600; color:var(--py-blue);">สรุปผลการเรียนรู้ Python บทที่ 1–4</div>
+        <div class="cert-score" id="certScoreText">0 / 1000</div>
+        <div id="certRankText" style="font-size:1rem; font-weight:600; color:#7ee787;"></div>
+        <div class="cert-meta" id="certMetaText"></div>
+      </div>
+      <div style="max-height:280px; overflow-y:auto;">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>ด่าน</th>
+              <th>บทเรียน</th>
+              <th>หัวข้อ</th>
+              <th>สถานะ</th>
+              <th>คะแนน</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; padding:12px 14px; border-radius:12px; background:var(--bg-code); border:1px solid var(--border);">
+        <div class="action-row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-primary" id="sendSheetBtn">📤 ส่งคะแนนเข้า Google Sheets</button>
+          <button type="button" class="btn" id="toggleWebhookBtn" style="font-size:0.78rem; padding:5px 10px;">⚙️ ตั้งค่าลิงก์ Sheet (ครู)</button>
+        </div>
+        <div id="sheetSyncStatus" style="display:none; font-size:0.86rem; line-height:1.5; padding:8px 10px; border-radius:8px;"></div>
+        <div id="webhookConfigBox" style="display:none; flex-direction:column; gap:8px; padding-top:6px; border-top:1px dashed var(--border);">
+          <label for="webhookUrlInput" style="font-size:0.82rem; color:var(--text-secondary);">วาง Google Apps Script Web App URL (ลงท้ายด้วย <code style="color:var(--py-yellow);">/exec</code>):</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="url" id="webhookUrlInput" class="form-input" style="flex:1; min-width:220px; padding:7px 10px; font-size:0.84rem;" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button type="button" class="btn btn-blue" id="saveWebhookBtn">💾 บันทึก URL</button>
+          </div>
+          <span style="font-size:0.76rem; color:var(--text-secondary);">* หากต้องการให้เครื่องนักเรียนทุกเครื่องส่งได้ทันทีโดยไม่ต้องกรอกเอง ให้วาง URL ในตัวแปร <code>GOOGLE_SHEET_WEBHOOK_URL</code> ในไฟล์นี้</span>
+        </div>
+      </div>
+      <div class="action-row" style="justify-content:space-between;">
+        <button type="button" class="btn" id="resetAllBtn" style="border-color:rgba(255,123,114,0.45); color:#ffa198;">🗑️ ล้างสถิติเริ่มใหม่ทั้งหมด</button>
+        <span style="font-size:0.84rem; color:var(--text-secondary);">📸 แคปหน้าจอนี้ส่งครูได้เช่นกัน</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/python/skulpt.min.js"></script>
+  <script src="../assets/python/skulpt-stdlib.js"></script>
+  <script src="../assets/python/python_runner.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'python_block_quest_v1';
+      const WEBHOOK_STORAGE_KEY = 'python_block_quest_webhook_url';
+
+      // ======================================================================
+      // ตั้งค่า Google Apps Script Web App URL ที่นี่ (ลงท้ายด้วย /exec)
+      // เมื่อวาง URL ตรงนี้แล้ว เครื่องนักเรียนทุกเครื่องจะส่งคะแนนเข้า Sheet ได้ทันที
+      // ======================================================================
+      const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyW4ufffyphsoiDbXgmQxmwar5wkGn7NsbxeJuMNk4sYmWrYehcmxgH1x0M9iq8blqV9Q/exec';
+
+      /* ======================================================================
+         10 Levels Curriculum Blueprint (Ch 1–4, Easy -> Boss)
+         Q1–Q7: Inline Blanks with realistic lesson distractors
+         Q8–Q10: Parsons Problem (drag & order full indented lines)
+         ====================================================================== */
+      const LEVELS = [
+        {
+          id: 1,
+          chapter: 1,
+          chapterLabel: 'บทที่ 1 • พื้นฐาน',
+          difficulty: 'ง่าย',
+          diffClass: 'diff-easy',
+          mode: 'inline',
+          file: 'level01_fstring.py',
+          title: 'ด่าน 1: สั่งคอมพิวเตอร์ทักทายด้วย print() & f-string',
+          desc: 'เติมคำสั่งแสดงผลและตัวอักษรนำหน้าข้อความ เพื่อแทรกชื่อและอายุลงในประโยคให้ถูกต้อง',
+          hint: 'คำสั่งแสดงผลใน Python ต้องเป็นตัวพิมพ์เล็กทั้งหมด (print) และถ้าอยากแทรกตัวแปรใน { } ต้องเติมตัว f ไว้หน้าเครื่องหมายคำพูด',
+          explain: 'ยอดเยี่ยม! print(...) ใช้แสดงผลออกหน้าจอ และ f"..." (f-string) ช่วยแทรกค่าตัวแปรลงในข้อความได้ทันที',
+          lines: [
+            'name = "มิน"',
+            'age = 16',
+            '{{0}}({{1}}"สวัสดี {name} อายุ {age} ปี")'
+          ],
+          blocks: [
+            { id: 'b1', text: 'print', kind: 'fn' },
+            { id: 'b2', text: 'f', kind: 'kw' },
+            { id: 'b3', text: 'Print', kind: 'fn' },
+            { id: 'b4', text: 'input', kind: 'fn' }
+          ],
+          expectedOutput: 'สวัสดี มิน อายุ 16 ปี'
+        },
+        {
+          id: 2,
+          chapter: 1,
+          chapterLabel: 'บทที่ 1 • ชนิดข้อมูล',
+          difficulty: 'ง่าย',
+          diffClass: 'diff-easy',
+          mode: 'inline',
+          file: 'level02_casting.py',
+          title: 'ด่าน 2: แปลงข้อความเป็นตัวเลขเพื่อคิดเงินร้านชานม',
+          desc: 'ตัวแปร qty_text เก็บข้อความ "3" ไว้ ให้เติมเครื่องหมายคูณและคำสั่งแปลงชนิดข้อมูลเป็นจำนวนเต็ม เพื่อให้คำนวณราคารวม 45 × 3 ได้ถูกต้อง',
+          hint: 'การคูณใน Python ใช้ดอกจัน (*) และการแปลงข้อความ "3" เป็นจำนวนเต็มใช้ int(...)',
+          explain: 'เยี่ยมมาก! เพราะ "3" เป็นข้อความ (str) ต้องแปลงด้วย int() ก่อนนำไปคูณกับราคา 45 ถึงจะได้ 135',
+          lines: [
+            'price = 45',
+            'qty_text = "3"',
+            'total = price {{0}} {{1}}(qty_text)',
+            'print(f"ราคารวม {total} บาท")'
+          ],
+          blocks: [
+            { id: 'b1', text: '*', kind: 'op' },
+            { id: 'b2', text: 'int', kind: 'fn' },
+            { id: 'b3', text: 'str', kind: 'fn' },
+            { id: 'b4', text: '+', kind: 'op' }
+          ],
+          expectedOutput: 'ราคารวม 135 บาท'
+        },
+        {
+          id: 3,
+          chapter: 1,
+          chapterLabel: 'บทที่ 1 • เครื่องหมาย',
+          difficulty: 'ง่าย–กลาง',
+          diffClass: 'diff-easy',
+          mode: 'inline',
+          file: 'level03_operators.py',
+          title: 'ด่าน 3: จัดลูกอมใส่กล่องด้วย //, % และ ==',
+          desc: 'มีลูกอม 17 เม็ด จัดใส่กล่องละ 5 เม็ด ให้หาว่าได้กี่กล่อง (หารตัดเศษ), เหลือเศษกี่เม็ด (หารเอาเศษ) และเช็กว่าเศษเท่ากับ 0 หรือไม่',
+          hint: 'หารเอาจำนวนเต็มใช้ //, หารเอาเศษใช้ %, และเปรียบเทียบว่าเท่ากันไหมใช้ == (เท่ากับ 2 ตัว)',
+          explain: 'แม่นยำมาก! 17 // 5 ได้ 3 กล่อง, 17 % 5 เหลือเศษ 2 เม็ด และ 2 == 0 จึงได้ค่าความจริง (bool) เป็น False',
+          lines: [
+            'candies = 17',
+            'per_box = 5',
+            'boxes = candies {{0}} per_box',
+            'left = candies {{1}} per_box',
+            'is_even = (left {{2}} 0)',
+            'print(boxes, left, is_even)'
+          ],
+          blocks: [
+            { id: 'b1', text: '//', kind: 'op' },
+            { id: 'b2', text: '%', kind: 'op' },
+            { id: 'b3', text: '==', kind: 'op' },
+            { id: 'b4', text: '/', kind: 'op' },
+            { id: 'b5', text: '=', kind: 'op' }
+          ],
+          expectedOutput: '3 2 False'
+        },
+        {
+          id: 4,
+          chapter: 2,
+          chapterLabel: 'บทที่ 2 • เงื่อนไข',
+          difficulty: 'ปานกลาง',
+          diffClass: 'diff-med',
+          mode: 'inline',
+          file: 'level04_if_elif.py',
+          title: 'ด่าน 4: โปรแกรมตัดเกรดด้วย if / elif / else',
+          desc: 'เติมคำสั่งเงื่อนไขและเครื่องหมายปิดท้ายเงื่อนไขให้ครบ เพื่อให้คะแนน 78 แสดงผลเป็น "เกรด B"',
+          hint: 'โครงสร้างเงื่อนไขเรียงจาก if -> elif -> else และอย่าลืมเครื่องหมายโคลอน (:) ท้ายเงื่อนไข!',
+          explain: 'เป๊ะเลย! โครงสร้าง if / elif / else ต้องลงท้ายด้วย : เสมอ และโปรแกรมจะตรวจจากบนลงล่างจนเจอเงื่อนไขแรกที่เป็นจริง',
+          lines: [
+            'score = 78',
+            '{{0}} score >= 80{{1}}',
+            '    print("เกรด A")',
+            '{{2}} score >= 70:',
+            '    print("เกรด B")',
+            '{{3}}:',
+            '    print("พยายามอีกนิด")'
+          ],
+          blocks: [
+            { id: 'b1', text: 'if', kind: 'kw' },
+            { id: 'b2', text: ':', kind: 'op' },
+            { id: 'b3', text: 'elif', kind: 'kw' },
+            { id: 'b4', text: 'else', kind: 'kw' },
+            { id: 'b5', text: ';', kind: 'op' },
+            { id: 'b6', text: 'elseif', kind: 'kw' }
+          ],
+          expectedOutput: 'เกรด B'
+        },
+        {
+          id: 5,
+          chapter: 2,
+          chapterLabel: 'บทที่ 2 • ตรรกะ',
+          difficulty: 'ปานกลาง',
+          diffClass: 'diff-med',
+          mode: 'inline',
+          file: 'level05_logic.py',
+          title: 'ด่าน 5: ตรวจบัตรเข้าคอนเสิร์ต (ต้องจริงทั้งคู่!)',
+          desc: 'ผู้เข้าชมต้องอายุ 18 ปีขึ้นไป "และ" ต้องมีบัตร (True) จึงจะเข้าชมได้ เติมค่าความจริงและเครื่องหมายเปรียบเทียบให้ถูกต้อง',
+          hint: 'ค่าความจริง True ต้องตัว T พิมพ์ใหญ่, มากกว่าหรือเท่ากับใช้ >=, "และ" ใช้ and, เปรียบเทียบเท่ากับใช้ ==',
+          explain: 'สุดยอด! การรวมเงื่อนไขด้วย and จะเป็นจริงเมื่อเงื่อนไขทั้งสองฝั่งเป็นจริงทั้งคู่ และอย่าลืม True ต้องขึ้นต้นตัวใหญ่',
+          lines: [
+            'age = 20',
+            'has_ticket = {{0}}',
+            'if age {{1}} 18 {{2}} has_ticket {{3}} True:',
+            '    print("เข้าชมคอนเสิร์ตได้!")',
+            'else:',
+            '    print("เข้าชมไม่ได้")'
+          ],
+          blocks: [
+            { id: 'b1', text: 'True', kind: 'val' },
+            { id: 'b2', text: '>=', kind: 'op' },
+            { id: 'b3', text: 'and', kind: 'kw' },
+            { id: 'b4', text: '==', kind: 'op' },
+            { id: 'b5', text: 'true', kind: 'val' },
+            { id: 'b6', text: '=', kind: 'op' },
+            { id: 'b7', text: 'or', kind: 'kw' }
+          ],
+          expectedOutput: 'เข้าชมคอนเสิร์ตได้!'
+        },
+        {
+          id: 6,
+          chapter: 3,
+          chapterLabel: 'บทที่ 3 • ลูป for',
+          difficulty: 'ปานกลาง',
+          diffClass: 'diff-med',
+          mode: 'inline',
+          file: 'level06_for_break.py',
+          title: 'ด่าน 6: ลูป for + range() และหยุดลูปด้วย break',
+          desc: 'วนลูปตัวเลขตั้งแต่ 1 ถึง 5 แต่พอ n เท่ากับ 4 ให้หยุดออกจากลูปทันที เพื่อให้พิมพ์แค่เลข 1, 2, 3',
+          hint: 'โครงสร้างคือ for n in range(1, 6): และคำสั่งเบรกออกจากลูปทันทีคือ break',
+          explain: 'เก่งมาก! range(1, 6) สร้างเลข 1–5 และเมื่อ n == 4 คำสั่ง break จะสั่งหยุดลูปทันทีก่อนถึง print(n)',
+          lines: [
+            '{{0}} n {{1}} {{2}}(1, 6):',
+            '    if n == 4:',
+            '        {{3}}',
+            '    print(n)'
+          ],
+          blocks: [
+            { id: 'b1', text: 'for', kind: 'kw' },
+            { id: 'b2', text: 'in', kind: 'kw' },
+            { id: 'b3', text: 'range', kind: 'fn' },
+            { id: 'b4', text: 'break', kind: 'kw' },
+            { id: 'b5', text: 'continue', kind: 'kw' },
+            { id: 'b6', text: 'while', kind: 'kw' }
+          ],
+          expectedOutput: '1\n2\n3'
+        },
+        {
+          id: 7,
+          chapter: 3,
+          chapterLabel: 'บทที่ 3 • ลูป while',
+          difficulty: 'ปานกลาง–ยาก',
+          diffClass: 'diff-med',
+          mode: 'inline',
+          file: 'level07_while.py',
+          title: 'ด่าน 7: นับถอยหลังปล่อยจรวดด้วย while',
+          desc: 'วนซ้ำตราบเท่าที่ count มากกว่า 0 โดยลดค่า count ทีละ 1 ในทุกรอบ (ระวังอย่าให้วนไม่รู้จบ!)',
+          hint: 'ใช้ while count > 0: และลดค่าทีละ 1 ด้วยเครื่องหมายลบ (-)',
+          explain: 'ปล่อยจรวดสำเร็จ! ลูป while ต้องอัปเดตตัวแปรเงื่อนไขทุกครั้ง (count = count - 1) เพื่อไม่ให้เกิด Infinite Loop',
+          lines: [
+            'count = 3',
+            '{{0}} count {{1}} 0:',
+            '    print(f"นับถอยหลัง {count}")',
+            '    count = count {{2}} 1',
+            'print("ปล่อยจรวด!")'
+          ],
+          blocks: [
+            { id: 'b1', text: 'while', kind: 'kw' },
+            { id: 'b2', text: '>', kind: 'op' },
+            { id: 'b3', text: '-', kind: 'op' },
+            { id: 'b4', text: '+', kind: 'op' },
+            { id: 'b5', text: 'for', kind: 'kw' },
+            { id: 'b6', text: '<', kind: 'op' }
+          ],
+          expectedOutput: 'นับถอยหลัง 3\nนับถอยหลัง 2\nนับถอยหลัง 1\nปล่อยจรวด!'
+        },
+        {
+          id: 8,
+          chapter: 4,
+          chapterLabel: 'บทที่ 4 • List []',
+          difficulty: 'ยาก',
+          diffClass: 'diff-hard',
+          mode: 'parsons',
+          file: 'level08_list.py',
+          title: 'ด่าน 8: ลากเรียงบรรทัดจัดการรายการผลไม้ (List)',
+          desc: 'ลากหรือคลิกบรรทัดโค้ดด้านล่างมาเรียงลำดับให้ถูกต้อง: สร้าง List -> เพิ่ม "มะม่วง" ต่อท้าย -> แสดงจำนวนทั้งหมด, ตัวแรก และตัวสุดท้าย',
+          hint: 'ต้องสร้าง List fruits ก่อน แล้วค่อย .append("มะม่วง") จากนั้นจึงสั่ง print เรียงตามลำดับผลลัพธ์เป้าหมาย',
+          explain: 'ยอดเยี่ยม! List ใช้วงเล็บก้ามปู [] เพิ่มข้อมูลต่อท้ายด้วย .append() และอ้างตำแหน่งเริ่มจาก index 0',
+          parsonsLines: [
+            { id: 'p1', code: 'fruits = ["แอปเปิล", "กล้วย"]' },
+            { id: 'p2', code: 'fruits.append("มะม่วง")' },
+            { id: 'p3', code: 'print("ทั้งหมด:", len(fruits))' },
+            { id: 'p4', code: 'print("ตัวแรก:", fruits[0])' },
+            { id: 'p5', code: 'print("ตัวสุดท้าย:", fruits[2])' }
+          ],
+          initialOrder: ['p4', 'p2', 'p5', 'p1', 'p3'],
+          expectedOutput: 'ทั้งหมด: 3\nตัวแรก: แอปเปิล\nตัวสุดท้าย: มะม่วง'
+        },
+        {
+          id: 9,
+          chapter: 4,
+          chapterLabel: 'บทที่ 4 • Function def',
+          difficulty: 'ยาก',
+          diffClass: 'diff-hard',
+          mode: 'parsons',
+          file: 'level09_func.py',
+          title: 'ด่าน 9: ลากเรียงบรรทัดสร้างฟังก์ชันคำนวณส่วนลด',
+          desc: 'เรียงบรรทัดสร้างฟังก์ชัน calc_bill(total) ถ้าซื้อครบ 100 บาท ลด 20 บาท แล้วเรียกใช้ฟังก์ชันกับยอด 120 บาท',
+          hint: 'สังเกตการย่อหน้า! บรรทัด def อยู่บนสุด ตามด้วย if (ย่อหน้า 4 ช่อง) -> return total - 20 (8 ช่อง) -> else (4 ช่อง) -> return total (8 ช่อง) และบรรทัด print เรียกใช้ฟังก์ชันอยู่ล่างสุด',
+          explain: 'เก่งมาก! ฟังก์ชันต้องประกาศด้วย def ก่อนเรียกใช้ และใช้ return ส่งค่ากลับออกมาให้ print แสดงผล',
+          parsonsLines: [
+            { id: 'p1', code: 'def calc_bill(total):' },
+            { id: 'p2', code: '    if total >= 100:' },
+            { id: 'p3', code: '        return total - 20' },
+            { id: 'p4', code: '    else:' },
+            { id: 'p5', code: '        return total' },
+            { id: 'p6', code: 'print("จ่ายจริง:", calc_bill(120))' }
+          ],
+          initialOrder: ['p6', 'p3', 'p1', 'p5', 'p2', 'p4'],
+          expectedOutput: 'จ่ายจริง: 100'
+        },
+        {
+          id: 10,
+          chapter: 4,
+          chapterLabel: 'บอส • รวมครบ 4 บท',
+          difficulty: 'บอส (ยากสุด)',
+          diffClass: 'diff-hard',
+          mode: 'parsons',
+          file: 'level10_boss.py',
+          title: 'ด่าน 10 (บอส): ระบบคัดเมนูชานมไม่เกิน 50 บาท',
+          desc: 'รวมพลังทั้ง 4 บท! เรียงบรรทัด List ของ Dict + ฟังก์ชัน def + ลูป for + เงื่อนไข if + f-string ให้แสดงเฉพาะเมนูราคาไม่เกิน 50 บาท',
+          hint: 'เริ่มจากสร้างข้อมูล menus -> ประกาศ def show_budget(items): -> วนลูป for -> เช็ก if -> print ชื่อและราคา จากนั้นนอกฟังก์ชันให้พิมพ์หัวข้อแล้วเรียก show_budget(menus)',
+          explain: '🎉 ยินดีด้วย! คุณผ่านด่านบอสและใช้ Python ครบทั้ง 4 บท (ตัวแปร, if, for, List/Dict และ def) ได้อย่างสมบูรณ์!',
+          parsonsLines: [
+            { id: 'p1', code: 'menus = [{"name": "ชานม", "price": 45}, {"name": "โกโก้", "price": 55}]' },
+            { id: 'p2', code: 'def show_budget(items):' },
+            { id: 'p3', code: '    for m in items:' },
+            { id: 'p4', code: '        if m["price"] <= 50:' },
+            { id: 'p5', code: '            print(f"{m[\'name\']} {m[\'price\']} บาท")' },
+            { id: 'p6', code: 'print("--- เมนูไม่เกิน 50 บาท ---")' },
+            { id: 'p7', code: 'show_budget(menus)' }
+          ],
+          initialOrder: ['p7', 'p4', 'p1', 'p5', 'p2', 'p6', 'p3'],
+          expectedOutput: '--- เมนูไม่เกิน 50 บาท ---\nชานม 45 บาท'
+        }
+      ];
+
+      /* ======================================================================
+         Web Audio SFX (Zero external audio files)
+         ====================================================================== */
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          if (type === 'pop') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.07);
+          } else if (type === 'success') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.075);
+              gain.gain.setValueAtTime(0.09, now + i * 0.075);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.22);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.23);
+            });
+          } else if (type === 'error') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.21);
+          }
+        } catch (_) {}
+      }
+
+      /* ======================================================================
+         State & LocalStorage Persistence
+         ====================================================================== */
+      function defaultState() {
+        return {
+          studentName: '',
+          studentClass: '',
+          currentIndex: 0,
+          teacherMode: false,
+          soundOn: true,
+          levels: {} // { [id]: { done, score, wrongCount, hintUsed, completedAt } }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultState(), parsed, {
+            levels: parsed && typeof parsed.levels === 'object' ? parsed.levels : {}
+          });
+        } catch (_) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      let state = loadState();
+
+      // Working state for the active level
+      let inlineSlots = [];   // array of blockId | null
+      let parsonsPlaced = []; // array of lineId
+
+      /* ======================================================================
+         DOM References
+         ====================================================================== */
+      const levelBar = document.getElementById('levelBar');
+      const levelBadges = document.getElementById('levelBadges');
+      const levelPointsInfo = document.getElementById('levelPointsInfo');
+      const missionTitle = document.getElementById('missionTitle');
+      const missionDesc = document.getElementById('missionDesc');
+      const hintBox = document.getElementById('hintBox');
+      const fileNameLabel = document.getElementById('fileNameLabel');
+      const stageInstruction = document.getElementById('stageInstruction');
+      const codeWorkspace = document.getElementById('codeWorkspace');
+      const bankTitle = document.getElementById('bankTitle');
+      const blockBank = document.getElementById('blockBank');
+      const expectedOutPre = document.getElementById('expectedOutPre');
+      const actualOutPre = document.getElementById('actualOutPre');
+      const runStatusLabel = document.getElementById('runStatusLabel');
+      const feedbackBox = document.getElementById('feedbackBox');
+      const runCheckBtn = document.getElementById('runCheckBtn');
+      const hintBtn = document.getElementById('hintBtn');
+      const nextLevelBtn = document.getElementById('nextLevelBtn');
+      const clearBlocksBtn = document.getElementById('clearBlocksBtn');
+      const studentPill = document.getElementById('studentPill');
+      const studentNameLabel = document.getElementById('studentNameLabel');
+      const totalScoreLabel = document.getElementById('totalScoreLabel');
+      const soundBtn = document.getElementById('soundBtn');
+      const teacherBtn = document.getElementById('teacherBtn');
+      const summaryBtn = document.getElementById('summaryBtn');
+
+      const profileModal = document.getElementById('profileModal');
+      const profileForm = document.getElementById('profileForm');
+      const inputStudentName = document.getElementById('inputStudentName');
+      const inputStudentClass = document.getElementById('inputStudentClass');
+      const cancelProfileBtn = document.getElementById('cancelProfileBtn');
+
+      const summaryModal = document.getElementById('summaryModal');
+      const closeSummaryBtn = document.getElementById('closeSummaryBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const sendSheetBtn = document.getElementById('sendSheetBtn');
+      const sheetSyncStatus = document.getElementById('sheetSyncStatus');
+      const toggleWebhookBtn = document.getElementById('toggleWebhookBtn');
+      const webhookConfigBox = document.getElementById('webhookConfigBox');
+      const webhookUrlInput = document.getElementById('webhookUrlInput');
+      const saveWebhookBtn = document.getElementById('saveWebhookBtn');
+
+      function getWebhookUrl() {
+        const hardcoded = String(GOOGLE_SHEET_WEBHOOK_URL || '').trim();
+        if (hardcoded) return hardcoded;
+        try {
+          return String(localStorage.getItem(WEBHOOK_STORAGE_KEY) || '').trim();
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function setSheetStatus(type, msg) {
+        sheetSyncStatus.style.display = 'block';
+        if (type === 'ok') {
+          sheetSyncStatus.style.background = 'rgba(63, 185, 80, 0.14)';
+          sheetSyncStatus.style.border = '1px solid rgba(63, 185, 80, 0.45)';
+          sheetSyncStatus.style.color = '#7ee787';
+        } else if (type === 'err') {
+          sheetSyncStatus.style.background = 'rgba(255, 123, 114, 0.12)';
+          sheetSyncStatus.style.border = '1px solid rgba(255, 123, 114, 0.45)';
+          sheetSyncStatus.style.color = '#ffa198';
+        } else {
+          sheetSyncStatus.style.background = 'rgba(88, 166, 255, 0.12)';
+          sheetSyncStatus.style.border = '1px solid rgba(88, 166, 255, 0.4)';
+          sheetSyncStatus.style.color = '#a5d6ff';
+        }
+        sheetSyncStatus.textContent = msg;
+      }
+
+      function buildSubmissionPayload() {
+        let wrongTotal = 0;
+        let hintsTotal = 0;
+        let passedCount = 0;
+        const levelScores = LEVELS.map((lv) => {
+          const r = state.levels[lv.id];
+          if (!r) return 0;
+          wrongTotal += Number(r.wrongCount) || 0;
+          if (r.hintUsed) hintsTotal += 1;
+          if (r.done) {
+            passedCount += 1;
+            return Number(r.score) || 0;
+          }
+          return 0;
+        });
+
+        const rawClass = String(state.studentClass || '').trim();
+        const safeClass = /^\d+\s*\/\s*\d+/.test(rawClass) ? ('ห้อง ' + rawClass) : rawClass;
+
+        return {
+          studentName: state.studentName || 'ไม่ระบุชื่อ',
+          studentClass: safeClass,
+          totalScore: getTotalScore(),
+          passedCount: passedCount,
+          wrongTotal: wrongTotal,
+          hintsTotal: hintsTotal,
+          levelScores: levelScores,
+          submittedAt: new Date().toISOString()
+        };
+      }
+
+      async function submitScoreToGoogleSheet(isAuto) {
+        const url = getWebhookUrl();
+        if (!url) {
+          if (!isAuto) {
+            setSheetStatus('err', '⚠️ ยังไม่ได้ตั้งค่า Google Apps Script URL — กดปุ่ม "⚙️ ตั้งค่าลิงก์ Sheet (ครู)" เพื่อวางลิงก์ /exec ก่อนส่งครับ');
+            webhookConfigBox.style.display = 'flex';
+          }
+          return;
+        }
+
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
+          if (!isAuto) {
+            setSheetStatus('err', '⚠️ รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/... และลงท้ายด้วย /exec');
+          }
+          return;
+        }
+
+        const payload = buildSubmissionPayload();
+        sendSheetBtn.disabled = true;
+        sendSheetBtn.textContent = '⏳ กำลังส่งคะแนน...';
+        if (!isAuto) {
+          setSheetStatus('info', '⏳ กำลังส่งข้อมูลเข้า Google Sheets...');
+        }
+
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          let data = null;
+          try {
+            data = await resp.json();
+          } catch (_) {}
+
+          if (data && data.ok) {
+            setSheetStatus('ok', '✅ ส่งคะแนนเข้า Google Sheets เรียบร้อย! (แถวที่ ' + data.row + ' • เวลา ' + data.timestamp + ')');
+          } else if (resp.ok || resp.type === 'opaque') {
+            setSheetStatus('ok', '✅ ส่งคะแนนเข้า Google Sheets เรียบร้อยแล้ว! (' + new Date().toLocaleTimeString('th-TH') + ')');
+          } else {
+            throw new Error((data && data.error) ? data.error : ('HTTP ' + resp.status));
+          }
+        } catch (err) {
+          // Fallback no-cors for strict file:// environments
+          try {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            setSheetStatus('ok', '✅ ส่งคำขอไปยัง Google Sheets แล้ว! กรุณาตรวจสอบข้อมูลในชีต (' + new Date().toLocaleTimeString('th-TH') + ')');
+          } catch (err2) {
+            setSheetStatus('err', '❌ ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Web App (Anyone): ' + String(err2));
+          }
+        } finally {
+          sendSheetBtn.disabled = false;
+          sendSheetBtn.textContent = '📤 ส่งคะแนนเข้า Google Sheets';
+        }
+      }
+
+      function getLevelRecord(id) {
+        if (!state.levels[id]) {
+          state.levels[id] = { done: false, score: 0, wrongCount: 0, hintUsed: false, completedAt: '' };
+        }
+        return state.levels[id];
+      }
+
+      function isLevelUnlocked(idx) {
+        if (state.teacherMode || idx === 0) return true;
+        const prev = LEVELS[idx - 1];
+        return Boolean(prev && state.levels[prev.id] && state.levels[prev.id].done);
+      }
+
+      function calcPotentialScore(rec) {
+        const deduction = (rec.hintUsed ? 20 : 0) + (rec.wrongCount * 10);
+        return Math.max(30, 100 - deduction);
+      }
+
+      function getTotalScore() {
+        return LEVELS.reduce((sum, lv) => {
+          const r = state.levels[lv.id];
+          return sum + (r && r.done ? r.score : 0);
+        }, 0);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatIndentHtml(codeLine) {
+        const match = codeLine.match(/^( +)/);
+        if (!match) return escapeHtml(codeLine);
+        const spaces = match[1].length;
+        const guides = '·'.repeat(spaces);
+        return '<span class="indent-guide">' + guides + '</span>' + escapeHtml(codeLine.slice(spaces));
+      }
+
+      /* ======================================================================
+         Header & Stepper Rendering
+         ====================================================================== */
+      function renderTopBar() {
+        const displayName = state.studentName
+          ? state.studentName + (state.studentClass ? ' (' + state.studentClass + ')' : '')
+          : 'ตั้งชื่อนักเรียน';
+        studentNameLabel.textContent = displayName;
+        totalScoreLabel.textContent = String(getTotalScore());
+        soundBtn.textContent = state.soundOn ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+        teacherBtn.classList.toggle('btn-active', state.teacherMode);
+        teacherBtn.textContent = state.teacherMode ? '🔓 โหมดครู: เปิด' : '🔓 โหมดครู';
+      }
+
+      function renderLevelBar() {
+        levelBar.innerHTML = '';
+        LEVELS.forEach((lv, idx) => {
+          const rec = state.levels[lv.id];
+          const unlocked = isLevelUnlocked(idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'level-node' +
+            (idx === state.currentIndex ? ' is-current' : '') +
+            (rec && rec.done ? ' is-done' : '') +
+            (!unlocked ? ' is-locked' : '');
+          btn.disabled = !unlocked;
+          btn.innerHTML =
+            '<span class="lv-num">' + (rec && rec.done ? '✓ ' : (!unlocked ? '🔒 ' : '')) + 'ข้อ ' + lv.id + '</span>' +
+            '<span class="lv-tag">บท ' + lv.chapter + (lv.mode === 'parsons' ? ' • เรียง' : '') + '</span>';
+          btn.addEventListener('click', () => {
+            if (!isLevelUnlocked(idx)) return;
+            loadLevel(idx);
+          });
+          levelBar.appendChild(btn);
+        });
+      }
+
+      /* ======================================================================
+         Load & Render Active Level
+         ====================================================================== */
+      function countInlineBlanks(lv) {
+        let maxIdx = -1;
+        lv.lines.forEach((ln) => {
+          const matches = ln.match(/\{\{(\d+)\}\}/g) || [];
+          matches.forEach((m) => {
+            const n = parseInt(m.replace(/\D/g, ''), 10);
+            if (n > maxIdx) maxIdx = n;
+          });
+        });
+        return maxIdx + 1;
+      }
+
+      function loadLevel(idx) {
+        state.currentIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
+        saveState();
+
+        const lv = LEVELS[state.currentIndex];
+        const rec = getLevelRecord(lv.id);
+
+        if (lv.mode === 'inline') {
+          inlineSlots = new Array(countInlineBlanks(lv)).fill(null);
+          parsonsPlaced = [];
+        } else {
+          inlineSlots = [];
+          parsonsPlaced = [];
+        }
+
+        // Badges
+        const chClass = lv.chapter === 1 ? '' : (' ch' + lv.chapter);
+        const modeLabel = lv.mode === 'inline' ? '🧩 เติมคำในช่องว่าง' : '📚 ลากเรียงทั้งบรรทัด';
+        levelBadges.innerHTML =
+          '<span class="badge' + chClass + '">' + escapeHtml(lv.chapterLabel) + '</span>' +
+          '<span class="badge ' + lv.diffClass + '">ระดับ: ' + escapeHtml(lv.difficulty) + '</span>' +
+          '<span class="badge mode">' + modeLabel + '</span>';
+
+        missionTitle.textContent = lv.title;
+        missionDesc.textContent = lv.desc;
+        fileNameLabel.textContent = lv.file;
+        expectedOutPre.textContent = lv.expectedOutput;
+
+        // Hint state
+        hintBox.textContent = '💡 คำใบ้: ' + lv.hint;
+        hintBox.classList.toggle('show', Boolean(rec.hintUsed));
+        hintBtn.disabled = Boolean(rec.hintUsed);
+        hintBtn.textContent = rec.hintUsed ? '💡 เปิดคำใบ้แล้ว' : '💡 ขอคำใบ้ (-20 คะแนน)';
+
+        updatePointsInfo();
+
+        // Reset terminal & feedback
+        actualOutPre.className = 'terminal-pre is-placeholder';
+        actualOutPre.textContent = 'เติมบล็อกให้ครบ แล้วกด "▶ รันและตรวจคำตอบ" เพื่อทดสอบโค้ดจริง';
+        runStatusLabel.style.color = 'var(--text-secondary)';
+        runStatusLabel.textContent = 'รอการรัน...';
+        feedbackBox.className = 'feedback-box';
+        feedbackBox.innerHTML = '';
+
+        nextLevelBtn.style.display = rec.done ? 'inline-flex' : 'none';
+        nextLevelBtn.textContent = state.currentIndex === LEVELS.length - 1 ? '🏆 ดูใบสรุปคะแนน →' : 'ด่านถัดไป →';
+
+        if (lv.mode === 'inline') {
+          stageInstruction.textContent = 'ลากหรือคลิกบล็อกด้านล่างมาเติมในช่องว่าง (คลิกช่องที่เติมแล้วเพื่อนำออก)';
+          bankTitle.textContent = '🧱 บล็อกคำสั่งสำเร็จรูป (ลากไปวาง หรือ คลิกเพื่อเติมช่องถัดไป)';
+          renderInlineWorkspace();
+        } else {
+          stageInstruction.textContent = 'ลากหรือคลิกบรรทัดด้านล่างมาเรียงลำดับให้รันได้ตรงตามเป้าหมาย';
+          bankTitle.textContent = '🧱 คลังบรรทัดโค้ด (คลิกหรือลากขึ้นไปวางในช่องด้านบน)';
+          renderParsonsWorkspace();
+        }
+
+        renderTopBar();
+        renderLevelBar();
+      }
+
+      function updatePointsInfo() {
+        const lv = LEVELS[state.currentIndex];
+        const rec = getLevelRecord(lv.id);
+        if (rec.done) {
+          levelPointsInfo.textContent = '✓ ผ่านแล้ว • ได้ ' + rec.score + ' / 100 คะแนน';
+        } else {
+          levelPointsInfo.textContent = 'คะแนนที่จะได้รับ: ' + calcPotentialScore(rec) + ' / 100';
+        }
+      }
+
+      /* ======================================================================
+         Inline Blanks Renderer & Drag/Click Interactions (Q1–Q7)
+         ====================================================================== */
+      function renderInlineWorkspace() {
+        const lv = LEVELS[state.currentIndex];
+        const blockById = Object.create(null);
+        lv.blocks.forEach((b) => { blockById[b.id] = b; });
+
+        const linesWrap = document.createElement('div');
+        linesWrap.className = 'code-lines';
+
+        lv.lines.forEach((lineText, lineIdx) => {
+          const row = document.createElement('div');
+          row.className = 'code-line';
+
+          const num = document.createElement('span');
+          num.className = 'line-no';
+          num.textContent = String(lineIdx + 1);
+          row.appendChild(num);
+
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'code-text';
+
+          const parts = lineText.split(/(\{\{\d+\}\})/g);
+          parts.forEach((part) => {
+            const m = part.match(/^\{\{(\d+)\}\}$/);
+            if (m) {
+              const slotIdx = parseInt(m[1], 10);
+              const placedId = inlineSlots[slotIdx];
+              const placedBlock = placedId ? blockById[placedId] : null;
+
+              const slot = document.createElement('button');
+              slot.type = 'button';
+              slot.className = 'blank-slot' + (placedBlock ? (' is-filled tok-' + placedBlock.kind) : '');
+              slot.dataset.slotIndex = String(slotIdx);
+              slot.textContent = placedBlock ? placedBlock.text : '___';
+              slot.title = placedBlock ? 'คลิกเพื่อนำบล็อกออก' : 'วางบล็อกคำสั่งที่นี่';
+
+              if (placedBlock) {
+                slot.draggable = true;
+                slot.addEventListener('dragstart', (ev) => {
+                  ev.dataTransfer.setData('text/plain', JSON.stringify({ blockId: placedBlock.id, fromSlot: slotIdx }));
+                });
+              }
+
+              slot.addEventListener('click', () => {
+                if (inlineSlots[slotIdx]) {
+                  inlineSlots[slotIdx] = null;
+                  playTone('pop');
+                  renderInlineWorkspace();
+                }
+              });
+
+              slot.addEventListener('dragover', (ev) => {
+                ev.preventDefault();
+                slot.classList.add('is-over');
+              });
+              slot.addEventListener('dragleave', () => slot.classList.remove('is-over'));
+              slot.addEventListener('drop', (ev) => {
+                ev.preventDefault();
+                slot.classList.remove('is-over');
+                try {
+                  const data = JSON.parse(ev.dataTransfer.getData('text/plain'));
+                  if (!data || !data.blockId) return;
+                  if (typeof data.fromSlot === 'number') {
+                    const prevVal = inlineSlots[slotIdx];
+                    inlineSlots[slotIdx] = data.blockId;
+                    inlineSlots[data.fromSlot] = prevVal;
+                  } else {
+                    const existingIdx = inlineSlots.indexOf(data.blockId);
+                    if (existingIdx !== -1) inlineSlots[existingIdx] = null;
+                    inlineSlots[slotIdx] = data.blockId;
+                  }
+                  playTone('pop');
+                  renderInlineWorkspace();
+                } catch (_) {}
+              });
+
+              codeSpan.appendChild(slot);
+            } else if (part !== '') {
+              codeSpan.appendChild(document.createTextNode(part));
+            }
+          });
+
+          row.appendChild(codeSpan);
+          linesWrap.appendChild(row);
+        });
+
+        codeWorkspace.innerHTML = '';
+        codeWorkspace.appendChild(linesWrap);
+
+        // Render Block Bank
+        const list = document.createElement('div');
+        list.className = 'block-list';
+
+        lv.blocks.forEach((b) => {
+          const used = inlineSlots.includes(b.id);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'code-chip tok-' + b.kind + (used ? ' is-used' : '');
+          chip.textContent = b.text;
+          chip.draggable = !used;
+
+          chip.addEventListener('dragstart', (ev) => {
+            ev.dataTransfer.setData('text/plain', JSON.stringify({ blockId: b.id }));
+          });
+
+          chip.addEventListener('click', () => {
+            if (used) return;
+            const emptyIdx = inlineSlots.indexOf(null);
+            if (emptyIdx === -1) return;
+            inlineSlots[emptyIdx] = b.id;
+            playTone('pop');
+            renderInlineWorkspace();
+          });
+
+          list.appendChild(chip);
+        });
+
+        blockBank.innerHTML = '';
+        blockBank.appendChild(list);
+      }
+
+      /* ======================================================================
+         Parsons Problem Renderer & Drag/Click Interactions (Q8–Q10)
+         ====================================================================== */
+      function renderParsonsWorkspace() {
+        const lv = LEVELS[state.currentIndex];
+        const lineById = Object.create(null);
+        lv.parsonsLines.forEach((p) => { lineById[p.id] = p; });
+
+        const zone = document.createElement('div');
+        zone.className = 'parsons-zone';
+
+        zone.addEventListener('dragover', (ev) => {
+          ev.preventDefault();
+          zone.classList.add('is-over');
+        });
+        zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+        zone.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          zone.classList.remove('is-over');
+          try {
+            const data = JSON.parse(ev.dataTransfer.getData('text/plain'));
+            if (!data || !data.lineId) return;
+            if (!parsonsPlaced.includes(data.lineId)) {
+              parsonsPlaced.push(data.lineId);
+              playTone('pop');
+              renderParsonsWorkspace();
+            }
+          } catch (_) {}
+        });
+
+        if (parsonsPlaced.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'parsons-empty';
+          empty.textContent = '⬇️ ลากหรือคลิกบรรทัดโค้ดจากด้านล่างมาเรียงไว้ที่นี่ (ครบ ' + lv.parsonsLines.length + ' บรรทัด)';
+          zone.appendChild(empty);
+        } else {
+          parsonsPlaced.forEach((lid, pos) => {
+            const item = lineById[lid];
+            if (!item) return;
+            const row = document.createElement('div');
+            row.className = 'parsons-line';
+            row.draggable = true;
+
+            row.addEventListener('dragstart', (ev) => {
+              ev.dataTransfer.setData('text/plain', JSON.stringify({ lineId: lid, fromPos: pos }));
+            });
+            row.addEventListener('dragover', (ev) => ev.preventDefault());
+            row.addEventListener('drop', (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              try {
+                const data = JSON.parse(ev.dataTransfer.getData('text/plain'));
+                if (!data || !data.lineId) return;
+                if (typeof data.fromPos === 'number') {
+                  const [moved] = parsonsPlaced.splice(data.fromPos, 1);
+                  parsonsPlaced.splice(pos, 0, moved);
+                } else if (!parsonsPlaced.includes(data.lineId)) {
+                  parsonsPlaced.splice(pos, 0, data.lineId);
+                }
+                playTone('pop');
+                renderParsonsWorkspace();
+              } catch (_) {}
+            });
+
+            const num = document.createElement('span');
+            num.className = 'line-no';
+            num.style.paddingRight = '6px';
+            num.textContent = String(pos + 1);
+
+            const codeEl = document.createElement('div');
+            codeEl.className = 'parsons-line-code';
+            codeEl.innerHTML = formatIndentHtml(item.code);
+
+            const ctrls = document.createElement('div');
+            ctrls.className = 'parsons-ctrls';
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'mini-btn';
+            upBtn.textContent = '▲';
+            upBtn.title = 'เลื่อนขึ้น';
+            upBtn.disabled = pos === 0;
+            upBtn.addEventListener('click', () => {
+              if (pos === 0) return;
+              [parsonsPlaced[pos - 1], parsonsPlaced[pos]] = [parsonsPlaced[pos], parsonsPlaced[pos - 1]];
+              playTone('pop');
+              renderParsonsWorkspace();
+            });
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'mini-btn';
+            downBtn.textContent = '▼';
+            downBtn.title = 'เลื่อนลง';
+            downBtn.disabled = pos === parsonsPlaced.length - 1;
+            downBtn.addEventListener('click', () => {
+              if (pos >= parsonsPlaced.length - 1) return;
+              [parsonsPlaced[pos], parsonsPlaced[pos + 1]] = [parsonsPlaced[pos + 1], parsonsPlaced[pos]];
+              playTone('pop');
+              renderParsonsWorkspace();
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'mini-btn del';
+            delBtn.textContent = '✕';
+            delBtn.title = 'นำกลับไปที่คลัง';
+            delBtn.addEventListener('click', () => {
+              parsonsPlaced.splice(pos, 1);
+              playTone('pop');
+              renderParsonsWorkspace();
+            });
+
+            ctrls.appendChild(upBtn);
+            ctrls.appendChild(downBtn);
+            ctrls.appendChild(delBtn);
+
+            row.appendChild(num);
+            row.appendChild(codeEl);
+            row.appendChild(ctrls);
+            zone.appendChild(row);
+          });
+        }
+
+        codeWorkspace.innerHTML = '';
+        codeWorkspace.appendChild(zone);
+
+        // Render Parsons Bank (remaining lines)
+        const bankList = document.createElement('div');
+        bankList.className = 'parsons-bank-list';
+        const remaining = lv.initialOrder.filter((lid) => !parsonsPlaced.includes(lid));
+
+        if (remaining.length === 0) {
+          const doneMsg = document.createElement('div');
+          doneMsg.style.cssText = 'color:var(--accent-green); font-size:0.88rem; text-align:center; padding:8px;';
+          doneMsg.textContent = '✓ นำบรรทัดโค้ดขึ้นไปวางครบทุกบรรทัดแล้ว กด "▶ รันและตรวจคำตอบ" ได้เลย!';
+          bankList.appendChild(doneMsg);
+        } else {
+          remaining.forEach((lid) => {
+            const item = lineById[lid];
+            if (!item) return;
+            const row = document.createElement('div');
+            row.className = 'parsons-line';
+            row.draggable = true;
+            row.title = 'คลิกหรือลากขึ้นไปวางด้านบน';
+
+            row.addEventListener('dragstart', (ev) => {
+              ev.dataTransfer.setData('text/plain', JSON.stringify({ lineId: lid }));
+            });
+
+            row.addEventListener('click', () => {
+              parsonsPlaced.push(lid);
+              playTone('pop');
+              renderParsonsWorkspace();
+            });
+
+            const codeEl = document.createElement('div');
+            codeEl.className = 'parsons-line-code';
+            codeEl.innerHTML = formatIndentHtml(item.code);
+
+            const addTag = document.createElement('span');
+            addTag.style.cssText = 'font-family:Prompt,sans-serif; font-size:0.75rem; color:var(--py-blue); flex-shrink:0;';
+            addTag.textContent = '+ วาง';
+
+            row.appendChild(codeEl);
+            row.appendChild(addTag);
+            bankList.appendChild(row);
+          });
+        }
+
+        blockBank.innerHTML = '';
+        blockBank.appendChild(bankList);
+      }
+
+      /* ======================================================================
+         Assemble Code & Run via Local Skulpt (PyClassroomRunner)
+         ====================================================================== */
+      function assembleCode() {
+        const lv = LEVELS[state.currentIndex];
+        if (lv.mode === 'inline') {
+          if (inlineSlots.some((v) => !v)) {
+            return { ready: false, reason: 'กรุณาเติมบล็อกคำสั่งให้ครบทุกช่องว่างก่อนกดรันครับ' };
+          }
+          const blockById = Object.create(null);
+          lv.blocks.forEach((b) => { blockById[b.id] = b.text; });
+          const code = lv.lines.map((ln) =>
+            ln.replace(/\{\{(\d+)\}\}/g, (_, n) => blockById[inlineSlots[parseInt(n, 10)]] || '')
+          ).join('\n');
+          return { ready: true, code: code };
+        } else {
+          if (parsonsPlaced.length < lv.parsonsLines.length) {
+            return {
+              ready: false,
+              reason: 'กรุณาลากบรรทัดโค้ดขึ้นไปเรียงให้ครบทั้ง ' + lv.parsonsLines.length + ' บรรทัดก่อนกดรันครับ'
+            };
+          }
+          const lineById = Object.create(null);
+          lv.parsonsLines.forEach((p) => { lineById[p.id] = p.code; });
+          const code = parsonsPlaced.map((lid) => lineById[lid]).join('\n');
+          return { ready: true, code: code };
+        }
+      }
+
+      async function runAndCheck() {
+        const lv = LEVELS[state.currentIndex];
+        const rec = getLevelRecord(lv.id);
+        const assembled = assembleCode();
+
+        if (!assembled.ready) {
+          playTone('error');
+          feedbackBox.className = 'feedback-box show err';
+          feedbackBox.innerHTML = '⚠️ <strong>ยังไม่ครบ:</strong> ' + escapeHtml(assembled.reason);
+          return;
+        }
+
+        if (!window.PyClassroomRunner) {
+          feedbackBox.className = 'feedback-box show err';
+          feedbackBox.innerHTML = '❌ ไม่พบตัวรัน Python (../assets/python/python_runner.js)';
+          return;
+        }
+
+        runCheckBtn.disabled = true;
+        runStatusLabel.style.color = 'var(--py-yellow)';
+        runStatusLabel.textContent = '⏳ กำลังรันโค้ด...';
+
+        const res = await window.PyClassroomRunner.run(assembled.code, {
+          interactive: false,
+          timeoutMs: 3500
+        });
+
+        runCheckBtn.disabled = false;
+
+        if (!res.ok) {
+          playTone('error');
+          if (!rec.done) {
+            rec.wrongCount += 1;
+            saveState();
+            updatePointsInfo();
+          }
+          runStatusLabel.style.color = 'var(--accent-red)';
+          runStatusLabel.textContent = '✕ โค้ดมี Error';
+          actualOutPre.className = 'terminal-pre is-error';
+          actualOutPre.textContent = res.error || 'SyntaxError / RuntimeError';
+          feedbackBox.className = 'feedback-box show err';
+          feedbackBox.innerHTML =
+            '<strong>❌ โค้ดยังรันไม่ผ่าน!</strong>' +
+            (res.hint ? '<br />💡 ' + escapeHtml(res.hint) : '') +
+            '<br />ลองสลับบล็อกหรือกดขอคำใบ้ดูนะครับ';
+          return;
+        }
+
+        const expectedNorm = window.PyClassroomRunner.normalizeOutput(lv.expectedOutput);
+        const actualNorm = window.PyClassroomRunner.normalizeOutput(res.output);
+
+        actualOutPre.className = 'terminal-pre is-actual';
+        actualOutPre.textContent = res.output !== '' ? res.output : '(ไม่มีข้อความแสดงผล)';
+
+        if (actualNorm === expectedNorm) {
+          playTone('success');
+          runStatusLabel.style.color = 'var(--accent-green)';
+          runStatusLabel.textContent = '✓ ถูกต้อง 100%!';
+
+          const earned = rec.done ? rec.score : calcPotentialScore(rec);
+          if (!rec.done) {
+            rec.done = true;
+            rec.score = earned;
+            rec.completedAt = new Date().toLocaleString('th-TH');
+            saveState();
+          }
+
+          feedbackBox.className = 'feedback-box show ok';
+          feedbackBox.innerHTML =
+            '<strong>🎉 ผ่านด่านที่ ' + lv.id + '! (+' + earned + ' คะแนน)</strong><br />' +
+            escapeHtml(lv.explain);
+
+          nextLevelBtn.style.display = 'inline-flex';
+          nextLevelBtn.textContent = state.currentIndex === LEVELS.length - 1 ? '🏆 ดูใบสรุปคะแนน →' : 'ด่านถัดไป →';
+          updatePointsInfo();
+          renderTopBar();
+          renderLevelBar();
+
+          // ส่งคะแนนอัตโนมัติเมื่อผ่านด่านสุดท้าย (ถ้าตั้งค่า Google Sheet URL ไว้แล้ว)
+          if (state.currentIndex === LEVELS.length - 1 && getWebhookUrl()) {
+            submitScoreToGoogleSheet(true);
+          }
+        } else {
+          playTone('error');
+          if (!rec.done) {
+            rec.wrongCount += 1;
+            saveState();
+            updatePointsInfo();
+          }
+          runStatusLabel.style.color = 'var(--accent-orange)';
+          runStatusLabel.textContent = '⚠️ รันได้แต่ผลลัพธ์ยังไม่ตรง';
+          feedbackBox.className = 'feedback-box show err';
+          feedbackBox.innerHTML =
+            '<strong>⚠️ โค้ดรันได้ แต่ผลลัพธ์ยังไม่ตรงกับเป้าหมาย</strong><br />' +
+            'ลองเทียบ <em>ผลลัพธ์เป้าหมาย</em> กับ <em>ผลลัพธ์จากโค้ดของคุณ</em> แล้วปรับตำแหน่งบล็อกอีกครั้งครับ';
+        }
+      }
+
+      /* ======================================================================
+         Summary / Certificate Modal
+         ====================================================================== */
+      function openSummaryModal() {
+        const total = getTotalScore();
+        const doneCount = LEVELS.filter((lv) => state.levels[lv.id] && state.levels[lv.id].done).length;
+
+        document.getElementById('certScoreText').textContent = total + ' / 1000';
+
+        let rank = '🌱 กำลังฝึกฝน — ลุยต่อให้ครบทั้ง 10 ด่าน!';
+        if (doneCount === 10 && total >= 900) rank = '👑 ระดับปรมาจารย์ Python (Master Coder!)';
+        else if (doneCount === 10 && total >= 750) rank = '🌟 ระดับยอดเยี่ยม (Python Pro!)';
+        else if (doneCount === 10) rank = '🎖️ ผ่านครบทั้ง 10 ด่านเรียบร้อย!';
+        else if (doneCount >= 5) rank = '⚡ ผ่านเกินครึ่งทางแล้ว (' + doneCount + '/10 ด่าน)';
+
+        document.getElementById('certRankText').textContent = rank;
+
+        const metaParts = [
+          '👤 ' + (state.studentName || 'ยังไม่ได้ระบุชื่อ'),
+          state.studentClass ? '🏫 ' + state.studentClass : '',
+          '✅ ผ่าน ' + doneCount + ' / 10 ด่าน',
+          '🕒 ' + new Date().toLocaleString('th-TH')
+        ].filter(Boolean);
+        document.getElementById('certMetaText').innerHTML = metaParts.map((p) => '<span>' + escapeHtml(p) + '</span>').join('');
+
+        const tbody = document.getElementById('summaryTableBody');
+        tbody.innerHTML = LEVELS.map((lv) => {
+          const r = state.levels[lv.id];
+          const done = r && r.done;
+          return (
+            '<tr>' +
+              '<td><strong>ข้อ ' + lv.id + '</strong></td>' +
+              '<td>บทที่ ' + lv.chapter + '</td>' +
+              '<td>' + escapeHtml(lv.title.replace(/^ด่าน \d+[^:]*:\s*/, '')) + '</td>' +
+              '<td style="color:' + (done ? '#7ee787' : '#8b949e') + ';">' + (done ? '✓ ผ่านแล้ว' : 'ยังไม่ผ่าน') + '</td>' +
+              '<td><strong>' + (done ? r.score : 0) + '</strong> / 100</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        webhookUrlInput.value = getWebhookUrl();
+        summaryModal.classList.add('show');
+      }
+
+      /* ======================================================================
+         Event Listeners
+         ====================================================================== */
+      runCheckBtn.addEventListener('click', runAndCheck);
+
+      hintBtn.addEventListener('click', () => {
+        const lv = LEVELS[state.currentIndex];
+        const rec = getLevelRecord(lv.id);
+        if (!rec.hintUsed) {
+          rec.hintUsed = true;
+          saveState();
+        }
+        hintBox.classList.add('show');
+        hintBtn.disabled = true;
+        hintBtn.textContent = '💡 เปิดคำใบ้แล้ว';
+        updatePointsInfo();
+        playTone('pop');
+      });
+
+      clearBlocksBtn.addEventListener('click', () => {
+        const lv = LEVELS[state.currentIndex];
+        if (lv.mode === 'inline') {
+          inlineSlots = inlineSlots.map(() => null);
+          renderInlineWorkspace();
+        } else {
+          parsonsPlaced = [];
+          renderParsonsWorkspace();
+        }
+        playTone('pop');
+      });
+
+      nextLevelBtn.addEventListener('click', () => {
+        if (state.currentIndex < LEVELS.length - 1) {
+          loadLevel(state.currentIndex + 1);
+        } else {
+          openSummaryModal();
+        }
+      });
+
+      soundBtn.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        saveState();
+        renderTopBar();
+        if (state.soundOn) playTone('pop');
+      });
+
+      teacherBtn.addEventListener('click', () => {
+        state.teacherMode = !state.teacherMode;
+        saveState();
+        renderTopBar();
+        renderLevelBar();
+      });
+
+      summaryBtn.addEventListener('click', openSummaryModal);
+      closeSummaryBtn.addEventListener('click', () => summaryModal.classList.remove('show'));
+      summaryModal.addEventListener('click', (e) => {
+        if (e.target === summaryModal) summaryModal.classList.remove('show');
+      });
+
+      sendSheetBtn.addEventListener('click', () => submitScoreToGoogleSheet(false));
+
+      toggleWebhookBtn.addEventListener('click', () => {
+        const isHidden = webhookConfigBox.style.display === 'none' || webhookConfigBox.style.display === '';
+        webhookConfigBox.style.display = isHidden ? 'flex' : 'none';
+        if (isHidden) {
+          webhookUrlInput.value = getWebhookUrl();
+          setTimeout(() => webhookUrlInput.focus(), 20);
+        }
+      });
+
+      saveWebhookBtn.addEventListener('click', () => {
+        const val = webhookUrlInput.value.trim();
+        try {
+          if (val) localStorage.setItem(WEBHOOK_STORAGE_KEY, val);
+          else localStorage.removeItem(WEBHOOK_STORAGE_KEY);
+        } catch (_) {}
+        if (val) {
+          setSheetStatus('ok', '✅ บันทึก URL เรียบร้อยแล้ว! กดปุ่ม "📤 ส่งคะแนนเข้า Google Sheets" เพื่อทดสอบได้เลย');
+        } else {
+          setSheetStatus('info', 'ล้าง URL ที่บันทึกไว้แล้ว');
+        }
+      });
+
+      resetAllBtn.addEventListener('click', () => {
+        if (!confirm('ต้องการล้างคะแนนและเริ่มเล่นใหม่ทั้ง 10 ด่านใช่ไหมครับ?')) return;
+        const keepName = state.studentName;
+        const keepClass = state.studentClass;
+        state = defaultState();
+        state.studentName = keepName;
+        state.studentClass = keepClass;
+        saveState();
+        summaryModal.classList.remove('show');
+        loadLevel(0);
+      });
+
+      // Profile Modal
+      function openProfileModal(allowCancel) {
+        inputStudentName.value = state.studentName || '';
+        inputStudentClass.value = state.studentClass || '';
+        cancelProfileBtn.style.display = allowCancel ? 'inline-flex' : 'none';
+        profileModal.classList.add('show');
+        setTimeout(() => inputStudentName.focus(), 30);
+      }
+
+      studentPill.addEventListener('click', () => openProfileModal(true));
+      cancelProfileBtn.addEventListener('click', () => profileModal.classList.remove('show'));
+
+      profileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = inputStudentName.value.trim();
+        if (!name) return;
+        state.studentName = name;
+        state.studentClass = inputStudentClass.value.trim();
+        saveState();
+        profileModal.classList.remove('show');
+        renderTopBar();
+      });
+
+      // Init
+      loadLevel(state.currentIndex || 0);
+      if (!state.studentName) {
+        openProfileModal(false);
+      }
+    })();
+  </script>
+</body>
+</html>

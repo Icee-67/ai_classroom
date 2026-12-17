@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python ครบ 4 บทใน 1 คาบ (50–60 นาที)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-code: #0a0e14;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --py-blue: #58a6ff;
+      --py-yellow: #ffd43b;
+      --accent-green: #3fb950;
+      --accent-purple: #bc8cff;
+      --accent-red: #ff7b72;
+      --accent-orange: #ffa657;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--py-blue), var(--py-yellow), var(--accent-green));
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    .deck { flex: 1; position: relative; width: 100%; height: 100%; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 48px 64px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(28px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide-inner { max-width: 1160px; width: 100%; margin: 0 auto; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      background: rgba(88, 166, 255, 0.14);
+      color: var(--py-blue);
+    }
+    .badge.ch2 { background: rgba(188, 140, 255, 0.14); color: var(--accent-purple); border-color: rgba(188, 140, 255, 0.35); }
+    .badge.ch3 { background: rgba(255, 166, 87, 0.14); color: var(--accent-orange); border-color: rgba(255, 166, 87, 0.35); }
+    .badge.ch4 { background: rgba(63, 185, 80, 0.14); color: var(--accent-green); border-color: rgba(63, 185, 80, 0.35); }
+    .badge.quiz { background: rgba(255, 212, 59, 0.16); color: var(--py-yellow); border-color: rgba(255, 212, 59, 0.4); }
+
+    h1 {
+      font-size: 3.1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      background: linear-gradient(120deg, #ffffff 25%, var(--py-blue) 70%, var(--py-yellow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 { font-size: 2.1rem; font-weight: 600; margin-bottom: 10px; color: #ffffff; }
+    .subtitle { font-size: 1.12rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.55; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card h3 { font-size: 1.18rem; color: var(--py-yellow); }
+    .card p, .card li { font-size: 1rem; line-height: 1.6; color: var(--text-primary); }
+    .card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+    /* Code */
+    .code-window {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-window:focus-within {
+      border-color: var(--py-blue);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.16);
+    }
+
+    .code-header {
+      background: #161b22;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .code-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .code-file-label {
+      color: #c9d1d9;
+      font-weight: 600;
+    }
+
+    .code-tag {
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(110, 118, 129, 0.18);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .code-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .code-btn {
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0d1117;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .code-btn:hover {
+      border-color: var(--py-blue);
+      color: #ffffff;
+    }
+
+    .code-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .code-btn.run-btn {
+      background: rgba(63, 185, 80, 0.16);
+      border-color: rgba(63, 185, 80, 0.55);
+      color: #7ee787;
+      font-weight: 600;
+    }
+
+    .code-btn.run-btn:hover:not(:disabled) {
+      background: rgba(63, 185, 80, 0.28);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .code-editor-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+
+    .code-highlight,
+    .code-textarea {
+      margin: 0;
+      padding: 16px 20px;
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+      font-size: 1rem;
+      line-height: 1.68;
+      tab-size: 4;
+      -moz-tab-size: 4;
+      white-space: pre;
+      word-wrap: normal;
+      overflow-wrap: normal;
+      letter-spacing: 0;
+      border: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .code-highlight {
+      pointer-events: none;
+      overflow: hidden;
+      color: #e6edf3;
+      min-height: 100%;
+    }
+
+    .code-textarea {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      resize: none;
+      outline: none;
+      background: transparent;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: var(--py-yellow);
+      overflow: auto;
+      z-index: 2;
+    }
+
+    .code-textarea::selection {
+      background: rgba(88, 166, 255, 0.32);
+    }
+
+    .code-editor-wrap.compact .code-highlight,
+    .code-editor-wrap.compact .code-textarea {
+      padding: 14px;
+      font-size: 0.94rem;
+    }
+
+    .code-highlight .kw { color: var(--accent-red); font-weight: 400; }
+    .code-highlight .fn { color: var(--accent-purple); }
+    .code-highlight .str { color: #a5d6ff; }
+    .code-highlight .num { color: var(--accent-orange); }
+    .code-highlight .cm { color: #6e7681; font-style: normal; }
+    .code-highlight .var { color: var(--py-yellow); }
+
+    .code-output-panel {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: #070a0f;
+      padding: 10px 14px 12px;
+    }
+
+    .code-output-panel.show {
+      display: block;
+    }
+
+    .code-output-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .code-output-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--accent-green);
+    }
+
+    .code-output-status.is-error { color: var(--accent-red); }
+    .code-output-status.is-running { color: var(--py-yellow); }
+
+    .code-output-clear {
+      background: transparent;
+      border: 0;
+      color: var(--text-secondary);
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.76rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .code-output-clear:hover {
+      color: #ffffff;
+      background: rgba(110, 118, 129, 0.2);
+    }
+
+    .code-output-pre {
+      padding: 0;
+      margin: 0;
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: #a5f3bc;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .code-output-pre.is-empty {
+      color: var(--text-secondary);
+      font-style: italic;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.86rem;
+    }
+
+    .code-output-error {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 123, 114, 0.1);
+      border: 1px solid rgba(255, 123, 114, 0.35);
+      color: #ffa198;
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .code-output-hint {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(255, 212, 59, 0.1);
+      border-left: 3px solid var(--py-yellow);
+      color: #ffe58f;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .code-stdin-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.4);
+    }
+
+    .code-stdin-label {
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-size: 0.9rem;
+      color: var(--py-blue);
+      white-space: pre-wrap;
+    }
+
+    .code-stdin-input {
+      flex: 1;
+      min-width: 120px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', 'Prompt', monospace;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .code-stdin-input:focus {
+      border-color: var(--py-yellow);
+    }
+
+    pre {
+      padding: 16px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+      font-size: 1rem;
+      line-height: 1.68;
+      overflow-x: auto;
+      color: #e6edf3;
+    }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+      background: rgba(110, 118, 129, 0.28);
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: var(--py-yellow);
+      font-size: 0.94em;
+    }
+
+    .kw { color: var(--accent-red); font-weight: 600; }
+    .fn { color: var(--accent-purple); }
+    .str { color: #a5d6ff; }
+    .num { color: var(--accent-orange); }
+    .cm { color: #6e7681; font-style: italic; }
+    .var { color: var(--py-yellow); }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    th { background: rgba(88, 166, 255, 0.12); color: var(--py-blue); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .callout {
+      margin-top: 16px;
+      padding: 13px 18px;
+      border-radius: 10px;
+      background: rgba(255, 212, 59, 0.08);
+      border-left: 4px solid var(--py-yellow);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    /* Quiz Box */
+    .quiz-box {
+      background: var(--bg-card);
+      border: 2px solid rgba(255, 212, 59, 0.35);
+      border-radius: 16px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .answer-box {
+      display: none;
+      background: rgba(63, 185, 80, 0.1);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: #c2f7d0;
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+
+    .answer-box.show { display: block; }
+
+    .reveal-btn {
+      align-self: flex-start;
+      background: rgba(255, 212, 59, 0.16);
+      border: 1px solid var(--py-yellow);
+      color: var(--py-yellow);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .reveal-btn:hover { background: rgba(255, 212, 59, 0.28); }
+
+    /* Bottom Bar */
+    .controls {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 58px;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+    }
+
+    .ctrl-group { display: flex; align-items: center; gap: 10px; }
+
+    button.nav-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.nav-btn:hover { border-color: var(--py-blue); color: #fff; }
+    button.nav-btn.active-btn { background: rgba(255, 212, 59, 0.16); border-color: var(--py-yellow); color: var(--py-yellow); }
+
+    .counter { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; color: var(--text-secondary); min-width: 68px; text-align: center; }
+
+    /* Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      bottom: 58px; left: 0; right: 0;
+      background: #1c2128;
+      border-top: 2px solid var(--py-yellow);
+      padding: 16px 32px;
+      transform: translateY(115%);
+      transition: transform 0.25s ease;
+      z-index: 85;
+      max-height: 26vh;
+      overflow-y: auto;
+    }
+    .notes-drawer.open { transform: translateY(0); }
+    .notes-title { font-size: 0.82rem; font-weight: 600; color: var(--py-yellow); margin-bottom: 5px; }
+    .notes-text { font-size: 0.98rem; line-height: 1.6; }
+
+    @media (max-width: 960px) {
+      .slide { padding: 30px 20px 76px; }
+      h1 { font-size: 2.1rem; }
+      h2 { font-size: 1.55rem; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <main class="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" data-notes="แจ้งเป้าหมายคาบนี้ 50-60 นาที: ไม่ต้องกังวลว่าจะจำได้หมดในครั้งเดียว แต่วันนี้เราจะเห็นภาพรวมทั้ง 4 บท รู้จักชื่อชนิดข้อมูล เครื่องหมาย และโครงสร้างการเขียนของทุกเรื่อง พร้อมคำถามทายเร็วท้ายบทครับ">
+      <div class="slide-inner" style="text-align: center;">
+        <span class="badge quiz">สรุปครบ 4 บทใน 1 คาบ • เวลา 50–60 นาที</span>
+        <h1>Python ครบ 4 บท: ชื่อ เครื่องหมาย และวิธีเขียน</h1>
+        <p class="subtitle">เน้นจำง่าย เข้าใจหน้าที่ของแต่ละคำสั่ง พร้อมคำถามทายเร็วท้ายทุกบท</p>
+        <div class="grid-4" style="text-align: left; margin-top: 24px;">
+          <div class="card">
+            <h3 style="color: var(--py-blue);">บทที่ 1 (15 นาที)</h3>
+            <p>ตัวแปร, ชนิดข้อมูล (<code class="inline">str/int/float/bool</code>) และเครื่องหมายต่างๆ</p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--accent-purple);">บทที่ 2 (12 นาที)</h3>
+            <p>เงื่อนไข <code class="inline">if - elif - else</code> การใช้ <code class="inline">:</code> และการย่อหน้า</p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--accent-orange);">บทที่ 3 (12 นาที)</h3>
+            <p>ลูปวนซ้ำ <code class="inline">for</code> และ <code class="inline">while</code> + <code class="inline">break / continue</code></p>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--accent-green);">บทที่ 4 (15 นาที)</h3>
+            <p><code class="inline">List []</code>, <code class="inline">Dict {}</code> และฟังก์ชัน <code class="inline">def ... return</code></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: CH1 BASICS -->
+    <section class="slide" data-notes="เริ่มบทที่ 1 แบบกระชับ (3 นาที) ให้จำแค่ 4 คำสั่งพื้นฐาน: print แสดงผล, input รับค่า, = เก็บลงตัวแปร, และ f-string เอาตัวแปรมาแทรกในข้อความ">
+      <div class="slide-inner">
+        <span class="badge">บทที่ 1 • พื้นฐาน & ตัวแปร</span>
+        <h2>4 คำสั่งแรกที่ต้องจำให้ขึ้นใจ</h2>
+        <p class="subtitle">โครงสร้างพื้นฐานสำหรับ รับข้อมูล → เก็บใส่กล่อง → แสดงผล</p>
+        <div class="grid-2">
+          <table>
+            <thead>
+              <tr><th>คำสั่ง / เครื่องหมาย</th><th>หน้าที่</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code class="inline">print(...)</code></td><td>แสดงข้อความหรือค่าออกหน้าจอ</td></tr>
+              <tr><td><code class="inline">input("...")</code></td><td>รับค่าจากคีย์บอร์ด (ได้เป็นข้อความเสมอ)</td></tr>
+              <tr><td><code class="inline">ชื่อ = ค่า</code></td><td>สร้างตัวแปร เก็บค่าด้านขวาใส่กล่องด้านซ้าย</td></tr>
+              <tr><td><code class="inline">f"...{ตัวแปร}..."</code></td><td>แทรกค่าตัวแปรลงในข้อความ</td></tr>
+            </tbody>
+          </table>
+          <div class="code-window">
+            <div class="code-header"><span>ch1_basic.py</span><span>ตัวอย่างวิธีเขียน</span></div>
+            <pre><span class="var">name</span> = <span class="fn">input</span>(<span class="str">"ชื่อ: "</span>)
+<span class="var">age</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"อายุ: "</span>))
+
+<span class="fn">print</span>(<span class="kw">f</span><span class="str">"สวัสดี {name} อายุ {age} ปี"</span>)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CH1 DATA TYPES -->
+    <section class="slide" data-notes="หน้านี้สำคัญมาก เน้นให้นักเรียนจำชื่อ 4 ชนิดข้อมูลหลัก (str, int, float, bool) และวิธีสังเกต เช่น มีฟันหนูคือ str, มีจุดคือ float, True/False ตัวใหญ่คือ bool">
+      <div class="slide-inner">
+        <span class="badge">บทที่ 1 • ชนิดข้อมูล (Data Types)</span>
+        <h2>4 ชนิดข้อมูลพื้นฐานที่ต้องจำชื่อให้ได้</h2>
+        <p class="subtitle">สังเกตวิธีเขียนให้ดี เพราะแต่ละชนิดทำหน้าที่ต่างกัน</p>
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อชนิดข้อมูล</th>
+              <th>ความหมาย / หน้าที่</th>
+              <th>วิธีสังเกต</th>
+              <th>ตัวอย่างโค้ด</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">str</code> (String)</td>
+              <td>ข้อความ / ตัวอักษร</td>
+              <td>อยู่ใน <code class="inline">"..."</code> หรือ <code class="inline">'...'</code></td>
+              <td><code class="inline">name = "มิน"</code>, <code class="inline">"123"</code></td>
+            </tr>
+            <tr>
+              <td><code class="inline">int</code> (Integer)</td>
+              <td>จำนวนเต็ม (บวก/ลบ/ศูนย์)</td>
+              <td>ตัวเลขล้วน ไม่มีจุดทศนิยม</td>
+              <td><code class="inline">age = 18</code>, <code class="inline">score = -5</code></td>
+            </tr>
+            <tr>
+              <td><code class="inline">float</code> (Float)</td>
+              <td>ตัวเลขทศนิยม</td>
+              <td>มีจุดทศนิยม <code class="inline">.</code> เสมอ</td>
+              <td><code class="inline">gpa = 3.75</code>, <code class="inline">price = 45.0</code></td>
+            </tr>
+            <tr>
+              <td><code class="inline">bool</code> (Boolean)</td>
+              <td>ค่าความจริง (จริง / เท็จ)</td>
+              <td>มีแค่ <code class="inline">True</code> กับ <code class="inline">False</code> (ตัวแรกใหญ่)</td>
+              <td><code class="inline">is_pass = True</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>คำสั่งแปลงชนิดข้อมูล:</strong> <code class="inline">int("5")</code> → <code class="inline">5</code> &nbsp;|&nbsp; <code class="inline">float("5")</code> → <code class="inline">5.0</code> &nbsp;|&nbsp; <code class="inline">str(5)</code> → <code class="inline">"5"</code> &nbsp;|&nbsp; เช็กชนิดด้วย <code class="inline">type(x)</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CH1 OPERATORS -->
+    <section class="slide" data-notes="ย้ำความต่างระหว่าง = (กำหนดค่า) กับ == (เปรียบเทียบว่าเท่ากันไหม) รวมถึง // (หารปัดเศษทิ้ง) กับ % (หารเอาเศษ) ที่มักออกสอบบ่อยครับ">
+      <div class="slide-inner">
+        <span class="badge">บทที่ 1 • เครื่องหมาย (Operators)</span>
+        <h2>เครื่องหมาย 3 กลุ่มที่ต้องรู้จักใน Python</h2>
+        <p class="subtitle">จำหน้าที่ของแต่ละสัญลักษณ์ให้แม่น เพื่อเอาไปใช้ต่อในบทเงื่อนไขและลูป</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. คำนวณ (Math)</h3>
+            <ul>
+              <li><code class="inline">+</code> <code class="inline">-</code> <code class="inline">*</code> <code class="inline">/</code> บวก ลบ คูณ หาร</li>
+              <li><code class="inline">//</code> หารเอาจำนวนเต็ม (<code class="inline">7 // 2 = 3</code>)</li>
+              <li><code class="inline">%</code> หารเอาเศษ (<code class="inline">7 % 2 = 1</code>)</li>
+              <li><code class="inline">**</code> ยกกำลัง (<code class="inline">2 ** 3 = 8</code>)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>2. เปรียบเทียบ (ผลเป็น bool)</h3>
+            <ul>
+              <li><code class="inline">==</code> เท่ากับ (ใช้ 2 ตัว!)</li>
+              <li><code class="inline">!=</code> ไม่เท่ากับ</li>
+              <li><code class="inline">&gt;</code> / <code class="inline">&lt;</code> มากกว่า / น้อยกว่า</li>
+              <li><code class="inline">&gt;=</code> / <code class="inline">&lt;=</code> มากกว่าเท่ากับ / น้อยกว่าเท่ากับ</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>3. ตรรกะ (Logic)</h3>
+            <ul>
+              <li><code class="inline">and</code> จริงเมื่อ <strong>จริงทั้งคู่</strong></li>
+              <li><code class="inline">or</code> จริงเมื่อ <strong>จริงอย่างน้อย 1 ข้าง</strong></li>
+              <li><code class="inline">not</code> กลับค่า (<code class="inline">not True</code> → <code class="inline">False</code>)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>ห้ามสับสน!</strong> <code class="inline">x = 5</code> คือเอา 5 ใส่กล่อง x &nbsp;ส่วน&nbsp; <code class="inline">x == 5</code> คือถามว่า "x เท่ากับ 5 จริงไหม?"
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: QUIZ CH1 -->
+    <section class="slide" data-notes="ให้เวลานักเรียนคิด 30 วินาที แล้วถามเสียงดังในห้องก่อนกดปุ่มเฉลยครับ">
+      <div class="slide-inner">
+        <span class="badge quiz">⚡ ทายเร็ว บทที่ 1</span>
+        <h2>เช็กความจำ: ชนิดข้อมูล & เครื่องหมาย</h2>
+        <div class="quiz-box">
+          <p style="font-size: 1.15rem;">จากโค้ดด้านล่าง ค่าของ <code class="inline">a</code>, <code class="inline">b</code>, <code class="inline">c</code> เป็นชนิดข้อมูลอะไร และได้ผลลัพธ์เป็นอะไร?</p>
+          <div class="code-window">
+            <pre><span class="var">a</span> = <span class="str">"10"</span>
+<span class="var">b</span> = <span class="num">10</span> % <span class="num">3</span>
+<span class="var">c</span> = (<span class="num">5</span> == <span class="num">5</span>)</pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">👀 กดเพื่อดูเฉลย</button>
+          <div class="answer-box">
+            ✅ <strong><code class="inline">a</code></strong> คือ <code class="inline">str</code> (ข้อความ "10" เพราะมีเครื่องหมายคำพูด)<br />
+            ✅ <strong><code class="inline">b</code></strong> คือ <code class="inline">int</code> มีค่าเท่ากับ <code class="inline">1</code> (10 หาร 3 ได้ 3 เศษ 1)<br />
+            ✅ <strong><code class="inline">c</code></strong> คือ <code class="inline">bool</code> มีค่าเท่ากับ <code class="inline">True</code> (5 เท่ากับ 5 เป็นจริง)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CH2 IF-ELIF-ELSE -->
+    <section class="slide" data-notes="ขึ้นบทที่ 2: เน้นย้ำ 2 สิ่งที่นักเรียนลืมบ่อยที่สุดใน Python คือเครื่องหมายโคลอน (:) ท้ายบรรทัด และการย่อหน้า (Indentation 4 เคาะ หรือ 1 Tab)">
+      <div class="slide-inner">
+        <span class="badge ch2">บทที่ 2 • เงื่อนไข (if - elif - else)</span>
+        <h2>โครงสร้างการตัดสินใจ <code class="inline">if - elif - else</code></h2>
+        <p class="subtitle">สั่งให้โปรแกรมเลือกทำตามเงื่อนไขที่กำหนด</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>🔑 หน้าที่ของแต่ละคำ</h3>
+            <ul>
+              <li><code class="inline">if เงื่อนไข:</code> — <strong>ถ้า</strong> เงื่อนไขเป็นจริง ให้ทำข้างใน</li>
+              <li><code class="inline">elif เงื่อนไข:</code> — <strong>แต่ถ้าไม่ใช่</strong> ลองเช็กเงื่อนไขถัดไป (มีกี่อันก็ได้)</li>
+              <li><code class="inline">else:</code> — <strong>นอกเหนือจากนั้น</strong> ทำอันนี้ (ไม่ต้องใส่เงื่อนไข)</li>
+            </ul>
+            <div class="callout" style="margin-top: 10px;">
+              <strong>กฎเหล็ก 2 ข้อของ Python:</strong><br />
+              1. จบเงื่อนไขต้องมีเครื่องหมาย <code class="inline">:</code> (Colon) เสมอ<br />
+              2. โค้ดข้างในต้อง <strong>ย่อหน้า (Tab / 4 ช่อง)</strong>
+            </div>
+          </div>
+          <div class="code-window">
+            <div class="code-header"><span>ch2_grade.py</span><span>ตัวอย่างวิธีเขียน</span></div>
+            <pre><span class="var">score</span> = <span class="num">75</span>
+
+<span class="kw">if</span> <span class="var">score</span> >= <span class="num">80</span>:
+    <span class="fn">print</span>(<span class="str">"เกรด A"</span>)
+<span class="kw">elif</span> <span class="var">score</span> >= <span class="num">70</span>:
+    <span class="fn">print</span>(<span class="str">"เกรด B"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"พยายามอีกนิด!"</span>)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: CH2 FLOW & LOGIC -->
+    <section class="slide" data-notes="อธิบายสั้นๆ ว่า if-elif-else จะเช็กจากบนลงล่าง พอเจออันไหนเป็นจริงปุ๊บ จะทำแค่อันนั้นแล้วข้ามที่เหลือทันที">
+      <div class="slide-inner">
+        <span class="badge ch2">บทที่ 2 • เงื่อนไขร่วมกับ and / or</span>
+        <h2>รวมหลายเงื่อนไขในบรรทัดเดียว</h2>
+        <p class="subtitle">ใช้ <code class="inline">and</code> / <code class="inline">or</code> จากบทที่ 1 มาช่วยตัดสินใจได้ทันที</p>
+        <div class="grid-2">
+          <div class="code-window">
+            <div class="code-header"><span>and_example.py</span><span>ต้องจริงทั้งคู่</span></div>
+            <pre><span class="var">age</span> = <span class="num">20</span>
+<span class="var">has_ticket</span> = <span class="kw">True</span>
+
+<span class="kw">if</span> <span class="var">age</span> >= <span class="num">18</span> <span class="kw">and</span> <span class="var">has_ticket</span> == <span class="kw">True</span>:
+    <span class="fn">print</span>(<span class="str">"เข้าชมได้"</span>)</pre>
+          </div>
+          <div class="code-window">
+            <div class="code-header"><span>or_example.py</span><span>จริงแค่อย่างเดียวก็ได้</span></div>
+            <pre><span class="var">day</span> = <span class="str">"เสาร์"</span>
+
+<span class="kw">if</span> <span class="var">day</span> == <span class="str">"เสาร์"</span> <span class="kw">or</span> <span class="var">day</span> == <span class="str">"อาทิตย์"</span>:
+    <span class="fn">print</span>(<span class="str">"วันหยุด!"</span>)</pre>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>จำง่ายๆ:</strong> Python เช็ก <code class="inline">if → elif → else</code> จากบนลงล่าง <strong>เจอเงื่อนไขแรกที่เป็นจริง จะทำแค่บล็อกนั้นแล้วจบเลย</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: QUIZ CH2 -->
+    <section class="slide" data-notes="เช็กว่านักเรียนเข้าใจลำดับการเช็กบนลงล่างของ if-elif-else ไหม">
+      <div class="slide-inner">
+        <span class="badge quiz">⚡ ทายเร็ว บทที่ 2</span>
+        <h2>เช็กความเข้าใจ: <code class="inline">if - elif - else</code></h2>
+        <div class="quiz-box">
+          <p style="font-size: 1.15rem;">โค้ดนี้จะพิมพ์คำว่าอะไรออกมาบนหน้าจอ?</p>
+          <div class="code-window">
+            <pre><span class="var">temp</span> = <span class="num">36</span>
+
+<span class="kw">if</span> <span class="var">temp</span> >= <span class="num">35</span>:
+    <span class="fn">print</span>(<span class="str">"ร้อนมาก"</span>)
+<span class="kw">elif</span> <span class="var">temp</span> >= <span class="num">30</span>:
+    <span class="fn">print</span>(<span class="str">"อุ่นๆ"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"เย็นสบาย"</span>)</pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">👀 กดเพื่อดูเฉลย</button>
+          <div class="answer-box">
+            ✅ พิมพ์แค่ <strong>"ร้อนมาก"</strong> เท่านั้น!<br />
+            เพราะเงื่อนไขแรก <code class="inline">36 &gt;= 35</code> เป็นจริงแล้ว โปรแกรมจึงไม่ลงไปเช็ก <code class="inline">elif</code> ต่อ
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: CH3 FOR LOOP -->
+    <section class="slide" data-notes="ขึ้นบทที่ 3: ลูป for ใช้เมื่อรู้จำนวนรอบชัดเจน เน้นว่า range(5) จะได้เลข 0, 1, 2, 3, 4 (เริ่มจาก 0 และไม่เอาตัวสุดท้าย)">
+      <div class="slide-inner">
+        <span class="badge ch3">บทที่ 3 • ลูปวนซ้ำ (for)</span>
+        <h2>ลูป <code class="inline">for</code> — วนซ้ำแบบ "รู้จำนวนรอบ" 🔁</h2>
+        <p class="subtitle">ใช้เมื่อรู้ชัดเจนว่าจะทำซ้ำกี่ครั้ง หรือวนทีละตัวในกลุ่มข้อมูล</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>📌 วิธีใช้ <code class="inline">range()</code> ที่ต้องจำ</h3>
+            <ul>
+              <li><code class="inline">range(5)</code> → ได้ <code class="inline">0, 1, 2, 3, 4</code> (5 รอบ)</li>
+              <li><code class="inline">range(1, 5)</code> → ได้ <code class="inline">1, 2, 3, 4</code> (ไม่เอา 5)</li>
+              <li><code class="inline">range(0, 10, 2)</code> → เพิ่มทีละ 2 (<code class="inline">0, 2, 4, 6, 8</code>)</li>
+            </ul>
+            <div class="callout" style="margin-top: 8px;">
+              อย่าลืม <code class="inline">:</code> ท้ายบรรทัด <code class="inline">for</code> และย่อหน้าโค้ดข้างในเหมือน <code class="inline">if</code>!
+            </div>
+          </div>
+          <div class="code-window">
+            <div class="code-header"><span>ch3_for.py</span><span>ตัวอย่างวิธีเขียน</span></div>
+            <pre><span class="cm"># พิมพ์ 3 รอบ (i = 0, 1, 2)</span>
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>):
+    <span class="fn">print</span>(<span class="kw">f</span><span class="str">"รอบที่ {i}"</span>)
+
+<span class="cm"># วนทีละตัวในข้อความ</span>
+<span class="kw">for</span> <span class="var">ch</span> <span class="kw">in</span> <span class="str">"CAT"</span>:
+    <span class="fn">print</span>(<span class="var">ch</span>)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: CH3 WHILE & BREAK/CONTINUE -->
+    <section class="slide" data-notes="เปรียบเทียบ for vs while ให้ชัด และแนะนำ 2 คำสั่งควบคุมลูปคือ break (หยุดทันที) กับ continue (ข้ามรอบนี้ไปรอบถัดไป)">
+      <div class="slide-inner">
+        <span class="badge ch3">บทที่ 3 • ลูป <code class="inline">while</code> & คำสั่งควบคุมลูป</span>
+        <h2>ลูป <code class="inline">while</code> — วนซ้ำตราบเท่าที่เงื่อนไขยังเป็นจริง</h2>
+        <p class="subtitle">เหมาะกับงานที่ "ยังไม่รู้ว่าจะจบตอนไหน" เช่น รอผู้ใช้พิมพ์รหัสผ่านให้ถูก</p>
+        <div class="grid-2">
+          <div class="code-window">
+            <div class="code-header"><span>ch3_while.py</span><span>ตัวอย่าง while</span></div>
+            <pre><span class="var">count</span> = <span class="num">1</span>
+
+<span class="kw">while</span> <span class="var">count</span> <= <span class="num">3</span>:
+    <span class="fn">print</span>(<span class="var">count</span>)
+    <span class="var">count</span> = <span class="var">count</span> + <span class="num">1</span>  <span class="cm"># ต้องเปลี่ยนค่า ไม่งั้นวนไม่รู้จบ!</span></pre>
+          </div>
+          <div class="card">
+            <h3>🚦 2 คำสั่งควบคุมลูปที่ต้องจำ</h3>
+            <ul>
+              <li><code class="inline">break</code> — <strong>เบรกทันที!</strong> ออกจากลูปเลยไม่ต้องรอจบรอบ</li>
+              <li><code class="inline">continue</code> — <strong>ข้ามรอบนี้</strong> แล้วกระโดดไปเริ่มรอบถัดไป</li>
+            </ul>
+            <div class="callout" style="margin-top: 8px;">
+              <strong>สรุปเลือกใช้:</strong> รู้จำนวนรอบใช้ <code class="inline">for</code> | รอเงื่อนไขเป็นเท็จใช้ <code class="inline">while</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: QUIZ CH3 -->
+    <section class="slide" data-notes="เช็กความจำเรื่อง range(1, 5) ว่าไม่รวมเลข 5 และการทำงานของ break">
+      <div class="slide-inner">
+        <span class="badge quiz">⚡ ทายเร็ว บทที่ 3</span>
+        <h2>เช็กความเข้าใจ: ลูป <code class="inline">for</code> และ <code class="inline">range()</code></h2>
+        <div class="quiz-box">
+          <p style="font-size: 1.15rem;">โค้ดนี้จะพิมพ์เลขอะไรออกมาบ้าง?</p>
+          <div class="code-window">
+            <pre><span class="kw">for</span> <span class="var">n</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">5</span>):
+    <span class="kw">if</span> <span class="var">n</span> == <span class="num">3</span>:
+        <span class="kw">break</span>
+    <span class="fn">print</span>(<span class="var">n</span>)</pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">👀 กดเพื่อดูเฉลย</button>
+          <div class="answer-box">
+            ✅ พิมพ์แค่ <strong>1</strong> และ <strong>2</strong><br />
+            เพราะพอ <code class="inline">n</code> เป็น <code class="inline">3</code> เจอคำสั่ง <code class="inline">break</code> จึงหยุดลูปทันที (ยังไม่ทันพิมพ์ 3 และ 4)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: CH4 LIST & DICT -->
+    <section class="slide" data-notes="ขึ้นบทที่ 4 ส่วนแรก: เน้นให้จำรูปทรงเครื่องหมาย! ก้ามปู [] คือ List (เรียงลำดับ อ้างด้วยเลข 0, 1, 2) ปีกกา {} คือ Dict (จับคู่ ชื่อ: ค่า)">
+      <div class="slide-inner">
+        <span class="badge ch4">บทที่ 4 • ข้อมูลแบบกลุ่ม (List & Dict)</span>
+        <h2>จำเครื่องหมายให้แม่น: <code class="inline">List [ ]</code> vs <code class="inline">Dict { }</code></h2>
+        <p class="subtitle">เมื่อ 1 ตัวแปรต้องเก็บข้อมูลหลายค่าพร้อมกัน</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>📋 List — วงเล็บก้ามปู <code class="inline">[ ]</code></h3>
+            <p>เก็บข้อมูลเรียงตามลำดับ อ้างถึงด้วย <strong>ตำแหน่ง (Index เริ่มจาก 0)</strong></p>
+            <div class="code-window">
+              <pre style="padding: 14px; font-size: 0.94rem;"><span class="var">fruits</span> = [<span class="str">"แอปเปิล"</span>, <span class="str">"กล้วย"</span>, <span class="str">"ส้ม"</span>]
+<span class="fn">print</span>(<span class="var">fruits</span>[<span class="num">0</span>])        <span class="cm"># "แอปเปิล"</span>
+<span class="var">fruits</span>.<span class="fn">append</span>(<span class="str">"มะม่วง"</span>) <span class="cm"># เพิ่มต่อท้าย</span></pre>
+            </div>
+          </div>
+          <div class="card">
+            <h3>🗂️ Dict — วงเล็บปีกกา <code class="inline">{ }</code></h3>
+            <p>เก็บข้อมูลเป็นคู่ <strong><code class="inline">key: value</code></strong> อ้างถึงด้วยชื่อ Key</p>
+            <div class="code-window">
+              <pre style="padding: 14px; font-size: 0.94rem;"><span class="var">user</span> = {<span class="str">"name"</span>: <span class="str">"มิน"</span>, <span class="str">"age"</span>: <span class="num">18</span>}
+<span class="fn">print</span>(<span class="var">user</span>[<span class="str">"name"</span>])     <span class="cm"># "มิน"</span>
+<span class="var">user</span>[<span class="str">"age"</span>] = <span class="num">19</span>        <span class="cm"># แก้ไขค่า</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: CH4 FUNCTIONS -->
+    <section class="slide" data-notes="บทที่ 4 ส่วนที่สอง: อธิบายฟังก์ชันเหมือนเครื่องปั่น ใส่ของเข้าไป (Parameter) กดทำงาน (เรียกชื่อ) แล้วได้ผลลัพธ์ออกมา (return)">
+      <div class="slide-inner">
+        <span class="badge ch4">บทที่ 4 • ฟังก์ชัน (Function)</span>
+        <h2>สร้างคำสั่งใช้ซ้ำด้วย <code class="inline">def</code> และ <code class="inline">return</code></h2>
+        <p class="subtitle">รวมโค้ดที่ใช้บ่อยไว้เป็นชุดเดียว เรียกใช้เมื่อไรก็ได้ไม่ต้องก๊อปวางซ้ำ</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>🧩 ส่วนประกอบ 4 อย่างของฟังก์ชัน</h3>
+            <ul>
+              <li><code class="inline">def</code> — คำสั่งประกาศสร้างฟังก์ชัน</li>
+              <li><strong>ชื่อฟังก์ชัน + <code class="inline">(พารามิเตอร์):</code></strong> — ชื่อและข้อมูลที่รับเข้ามา</li>
+              <li><code class="inline">return ค่า</code> — ส่งผลลัพธ์กลับออกไปใช้งานต่อ</li>
+              <li><strong>การเรียกใช้</strong> — พิมพ์ <code class="inline">ชื่อฟังก์ชัน(ค่า)</code></li>
+            </ul>
+          </div>
+          <div class="code-window">
+            <div class="code-header"><span>ch4_func.py</span><span>สร้าง + เรียกใช้</span></div>
+            <pre><span class="cm"># 1. สร้างฟังก์ชัน</span>
+<span class="kw">def</span> <span class="fn">calc_total</span>(<span class="var">price</span>, <span class="var">qty</span>):
+    <span class="kw">return</span> <span class="var">price</span> * <span class="var">qty</span>
+
+<span class="cm"># 2. เรียกใช้งาน</span>
+<span class="var">bill</span> = <span class="fn">calc_total</span>(<span class="num">45</span>, <span class="num">2</span>)
+<span class="fn">print</span>(<span class="var">bill</span>)  <span class="cm"># ได้ 90</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: CH4 COMBINED -->
+    <section class="slide" data-notes="ชี้ให้เห็นภาพรวมว่า List, Dict และ def ทำงานร่วมกันยังไงในโค้ดจริงแค่ 7 บรรทัด">
+      <div class="slide-inner">
+        <span class="badge ch4">บทที่ 4 • เห็นภาพการทำงานร่วมกัน</span>
+        <h2>รวมพลัง <code class="inline">List</code> + <code class="inline">Dict</code> + <code class="inline">def</code></h2>
+        <p class="subtitle">ตัวอย่างสั้นๆ ที่ใช้ครบทั้ง 4 บทในโค้ดเดียว</p>
+        <div class="code-window">
+          <div class="code-header"><span>all_together.py</span><span>รวมครบ 4 บท</span></div>
+          <pre><span class="cm"># List ของ Dict (เมนูร้านชานม)</span>
+<span class="var">menus</span> = [
+    {<span class="str">"name"</span>: <span class="str">"ชานม"</span>, <span class="str">"price"</span>: <span class="num">45</span>},
+    {<span class="str">"name"</span>: <span class="str">"โกโก้"</span>, <span class="str">"price"</span>: <span class="num">50</span>}
+]
+
+<span class="kw">def</span> <span class="fn">show_menu</span>(<span class="var">items</span>):
+    <span class="kw">for</span> <span class="var">m</span> <span class="kw">in</span> <span class="var">items</span>:
+        <span class="fn">print</span>(<span class="kw">f</span><span class="str">"{m['name']} ราคา {m['price']} บาท"</span>)
+
+<span class="fn">show_menu</span>(<span class="var">menus</span>)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: QUIZ CH4 -->
+    <section class="slide" data-notes="คำถามทายเร็วข้อสุดท้าย เช็กว่าจำเครื่องหมาย [] vs {} และคำสั่ง def/return ได้แม่นหรือยัง">
+      <div class="slide-inner">
+        <span class="badge quiz">⚡ ทายเร็ว บทที่ 4</span>
+        <h2>เช็กความจำ: <code class="inline">[ ]</code>, <code class="inline">{ }</code> และ <code class="inline">def</code></h2>
+        <div class="quiz-box">
+          <p style="font-size: 1.15rem;">จากโค้ดนี้ <code class="inline">print(result)</code> จะแสดงค่าอะไรออกมา?</p>
+          <div class="code-window">
+            <pre><span class="var">scores</span> = [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>]
+
+<span class="kw">def</span> <span class="fn">double</span>(<span class="var">x</span>):
+    <span class="kw">return</span> <span class="var">x</span> * <span class="num">2</span>
+
+<span class="var">result</span> = <span class="fn">double</span>(<span class="var">scores</span>[<span class="num">1</span>])
+<span class="fn">print</span>(<span class="var">result</span>)</pre>
+          </div>
+          <button class="reveal-btn" onclick="toggleAnswer(this)">👀 กดเพื่อดูเฉลย</button>
+          <div class="answer-box">
+            ✅ แสดงค่า <strong>40</strong><br />
+            เพราะ <code class="inline">scores[1]</code> คือตัวที่ 2 ใน List (เริ่มนับจาก 0) ซึ่งคือ <code class="inline">20</code> แล้วส่งเข้าฟังก์ชัน <code class="inline">double(20)</code> ได้ <code class="inline">20 * 2 = 40</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: MASTER CHEAT SHEET -->
+    <section class="slide" data-notes="หน้าสุดท้ายให้นักเรียนถ่ายรูปหรือแคปหน้าจอเก็บไว้เป็นโพยทบทวนก่อนสอบหรือก่อนลงมือเขียนโค้ดคาบหน้าครับ">
+      <div class="slide-inner">
+        <span class="badge quiz">📌 Cheat Sheet รวม 4 บทใน 1 หน้า</span>
+        <h2>ตารางกันลืม Python (แคปหน้าจอนี้เก็บไว้ได้เลย!)</h2>
+        <table>
+          <thead>
+            <tr><th>บท</th><th>ชื่อ / เครื่องหมาย</th><th>ทำหน้าที่อะไร</th><th>ตัวอย่างสั้นๆ</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>บท 1</td>
+              <td><code class="inline">str</code> <code class="inline">int</code> <code class="inline">float</code> <code class="inline">bool</code></td>
+              <td>ชนิดข้อมูล 4 แบบหลัก</td>
+              <td><code class="inline">"A"</code>, <code class="inline">5</code>, <code class="inline">3.5</code>, <code class="inline">True</code></td>
+            </tr>
+            <tr>
+              <td>บท 1</td>
+              <td><code class="inline">=</code> vs <code class="inline">==</code> / <code class="inline">//</code> <code class="inline">%</code> <code class="inline">**</code></td>
+              <td>กำหนดค่า vs เท่ากับ / หารตัดเศษ, เอาเศษ, ยกกำลัง</td>
+              <td><code class="inline">x = 5</code>, <code class="inline">7 % 2 == 1</code></td>
+            </tr>
+            <tr>
+              <td>บท 2</td>
+              <td><code class="inline">if / elif / else :</code></td>
+              <td>เลือกทำตามเงื่อนไข (ต้องมี <code class="inline">:</code> + ย่อหน้า)</td>
+              <td><code class="inline">if x &gt; 0: print("บวก")</code></td>
+            </tr>
+            <tr>
+              <td>บท 3</td>
+              <td><code class="inline">for</code> / <code class="inline">while</code> / <code class="inline">break</code></td>
+              <td>วนซ้ำรู้รอบ / วนตามเงื่อนไข / หยุดลูปทันที</td>
+              <td><code class="inline">for i in range(5):</code></td>
+            </tr>
+            <tr>
+              <td>บท 4</td>
+              <td><code class="inline">List [ ]</code> / <code class="inline">Dict { }</code></td>
+              <td>เก็บเป็นลำดับ (index 0) / เก็บเป็นคู่ key:value</td>
+              <td><code class="inline">[1, 2]</code>, <code class="inline">{"a": 1}</code></td>
+            </tr>
+            <tr>
+              <td>บท 4</td>
+              <td><code class="inline">def ชื่อ(): ... return</code></td>
+              <td>สร้างฟังก์ชันใช้ซ้ำและส่งค่ากลับ</td>
+              <td><code class="inline">def add(a,b): return a+b</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-title">📝 โน้ตผู้สอน (Speaker Notes) — กด N เพื่อเปิด/ปิด</div>
+    <div class="notes-text" id="notesText"></div>
+  </aside>
+
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span style="font-weight: 600; color: var(--py-blue);">🐍 Python 4 บทใน 1 คาบ</span>
+      <span style="color: var(--text-secondary); font-size: 0.84rem;">(← → หรือ Space เปลี่ยนสไลด์ | N โน้ตผู้สอน | F เต็มจอ)</span>
+    </div>
+    <div class="ctrl-group">
+      <a class="nav-btn" href="python_block_game.html" style="text-decoration:none; border-color:rgba(63,185,80,0.55); color:#7ee787; background:rgba(63,185,80,0.12);" title="เปิดเกมลากบล็อกเติมคำสั่ง Python 10 ด่าน">🎮 เกมเติมโค้ด</a>
+      <button class="nav-btn" id="notesBtn">📝 โน้ตผู้สอน (N)</button>
+      <button class="nav-btn" id="fsBtn">⛶ เต็มจอ</button>
+      <button class="nav-btn" id="prevBtn">← ก่อนหน้า</button>
+      <span class="counter" id="counter">1 / 16</span>
+      <button class="nav-btn" id="nextBtn">ถัดไป →</button>
+    </div>
+  </footer>
+
+  <script src="../assets/python/skulpt.min.js"></script>
+  <script src="../assets/python/skulpt-stdlib.js"></script>
+  <script src="../assets/python/python_runner.js"></script>
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progressBar = document.getElementById('progressBar');
+    const counter = document.getElementById('counter');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesText = document.getElementById('notesText');
+    const notesBtn = document.getElementById('notesBtn');
+    const fsBtn = document.getElementById('fsBtn');
+    let current = 0;
+
+    function updateSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      notesText.textContent = slides[current].dataset.notes || '';
+    }
+
+    function toggleAnswer(btn) {
+      const box = btn.nextElementSibling;
+      const shown = box.classList.toggle('show');
+      btn.textContent = shown ? '🙈 ซ่อนเฉลย' : '👀 กดเพื่อดูเฉลย';
+    }
+
+    function toggleNotes() {
+      const open = notesDrawer.classList.toggle('open');
+      notesBtn.classList.toggle('active-btn', open);
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => updateSlide(current - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => updateSlide(current + 1));
+    notesBtn.addEventListener('click', toggleNotes);
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+
+    function isTypingTarget(el) {
+      if (!el) return false;
+      const tag = (el.tagName || '').toUpperCase();
+      return tag === 'TEXTAREA' || tag === 'INPUT' || el.isContentEditable;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (isTypingTarget(document.activeElement)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        updateSlide(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        updateSlide(current - 1);
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        fsBtn.click();
+      }
+    });
+
+    /* ========================================================================
+       Interactive Python Playground for every .code-window
+       ======================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    const PY_KEYWORDS = new Set([
+      'False', 'None', 'True', 'and', 'as', 'assert', 'break', 'class',
+      'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for',
+      'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal',
+      'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield'
+    ]);
+
+    const PY_BUILTINS = new Set([
+      'print', 'input', 'int', 'float', 'str', 'bool', 'len', 'range',
+      'type', 'list', 'dict', 'set', 'tuple', 'sum', 'min', 'max', 'abs',
+      'round', 'sorted', 'enumerate', 'zip', 'append'
+    ]);
+
+    function highlightPython(code) {
+      const tokenRe = /(#[^\n]*)|(\bf?"""[\s\S]*?"""|\bf?'''[\s\S]*?'''|\bf?"(?:\\.|[^"\\\n])*"|\bf?'(?:\\.|[^'\\\n])*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+      let out = '';
+      let lastIndex = 0;
+      let m;
+      while ((m = tokenRe.exec(code)) !== null) {
+        if (m.index > lastIndex) {
+          out += escapeHtml(code.slice(lastIndex, m.index));
+        }
+        if (m[1]) {
+          out += '<span class="cm">' + escapeHtml(m[1]) + '</span>';
+        } else if (m[2]) {
+          const raw = m[2];
+          if ((raw[0] === 'f' || raw[0] === 'F') && (raw[1] === '"' || raw[1] === "'")) {
+            out += '<span class="kw">' + escapeHtml(raw[0]) + '</span><span class="str">' + escapeHtml(raw.slice(1)) + '</span>';
+          } else {
+            out += '<span class="str">' + escapeHtml(raw) + '</span>';
+          }
+        } else if (m[3]) {
+          out += '<span class="num">' + escapeHtml(m[3]) + '</span>';
+        } else if (m[4]) {
+          const word = m[4];
+          const nextChar = code[tokenRe.lastIndex];
+          if (PY_KEYWORDS.has(word)) {
+            out += '<span class="kw">' + escapeHtml(word) + '</span>';
+          } else if (PY_BUILTINS.has(word) || nextChar === '(') {
+            out += '<span class="fn">' + escapeHtml(word) + '</span>';
+          } else {
+            out += escapeHtml(word);
+          }
+        }
+        lastIndex = tokenRe.lastIndex;
+      }
+      if (lastIndex < code.length) {
+        out += escapeHtml(code.slice(lastIndex));
+      }
+      // Trailing newline keeps <pre> height synced when textarea ends with \n
+      if (code.endsWith('\n')) out += ' ';
+      return out;
+    }
+
+    function initInteractiveCodeWindows() {
+      const windows = Array.from(document.querySelectorAll('.code-window'));
+      windows.forEach((win, idx) => {
+        const origPre = win.querySelector('pre');
+        if (!origPre) return;
+
+        const originalCode = origPre.textContent.replace(/\r\n/g, '\n');
+        const isCompact = Boolean(origPre.getAttribute('style'));
+
+        // Normalize or create header
+        let header = win.querySelector('.code-header');
+        let filename = 'example_' + (idx + 1) + '.py';
+        let subtitle = '';
+        if (header) {
+          const spans = header.querySelectorAll('span');
+          if (spans[0]) filename = spans[0].textContent.trim() || filename;
+          if (spans[1]) subtitle = spans[1].textContent.trim();
+        } else {
+          header = document.createElement('div');
+          header.className = 'code-header';
+          win.insertBefore(header, origPre);
+        }
+
+        header.innerHTML = '';
+        const left = document.createElement('div');
+        left.className = 'code-header-left';
+
+        const fileSpan = document.createElement('span');
+        fileSpan.className = 'code-file-label';
+        fileSpan.textContent = filename;
+        left.appendChild(fileSpan);
+
+        if (subtitle) {
+          const tagSpan = document.createElement('span');
+          tagSpan.className = 'code-tag';
+          tagSpan.textContent = subtitle;
+          left.appendChild(tagSpan);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'code-actions';
+
+        const runBtn = document.createElement('button');
+        runBtn.type = 'button';
+        runBtn.className = 'code-btn run-btn';
+        runBtn.title = 'รันโค้ด Python (Ctrl + Enter)';
+        runBtn.textContent = '▶ รันโค้ด';
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'code-btn';
+        resetBtn.title = 'คืนค่าโค้ดตัวอย่างเดิม';
+        resetBtn.textContent = '↺ รีเซ็ต';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-btn';
+        copyBtn.title = 'คัดลอกโค้ด';
+        copyBtn.textContent = '📋 คัดลอก';
+
+        actions.appendChild(runBtn);
+        actions.appendChild(resetBtn);
+        actions.appendChild(copyBtn);
+        header.appendChild(left);
+        header.appendChild(actions);
+
+        // Build editable code wrapper
+        const editorWrap = document.createElement('div');
+        editorWrap.className = 'code-editor-wrap' + (isCompact ? ' compact' : '');
+
+        const highlightPre = document.createElement('pre');
+        highlightPre.className = 'code-highlight';
+        highlightPre.setAttribute('aria-hidden', 'true');
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'code-textarea';
+        textarea.value = originalCode;
+        textarea.spellcheck = false;
+        textarea.autocomplete = 'off';
+        textarea.autocapitalize = 'off';
+        textarea.setAttribute('aria-label', 'แก้ไขโค้ด ' + filename);
+
+        editorWrap.appendChild(highlightPre);
+        editorWrap.appendChild(textarea);
+        win.replaceChild(editorWrap, origPre);
+
+        // Build output panel
+        const outPanel = document.createElement('div');
+        outPanel.className = 'code-output-panel';
+
+        const outBar = document.createElement('div');
+        outBar.className = 'code-output-bar';
+
+        const outStatus = document.createElement('span');
+        outStatus.className = 'code-output-status';
+        outStatus.textContent = '● ผลลัพธ์ (Output)';
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'code-output-clear';
+        clearBtn.textContent = '✕ ซ่อนผลลัพธ์';
+
+        outBar.appendChild(outStatus);
+        outBar.appendChild(clearBtn);
+
+        const outPre = document.createElement('pre');
+        outPre.className = 'code-output-pre';
+
+        const stdinSlot = document.createElement('div');
+        const errSlot = document.createElement('div');
+
+        outPanel.appendChild(outBar);
+        outPanel.appendChild(outPre);
+        outPanel.appendChild(stdinSlot);
+        outPanel.appendChild(errSlot);
+        win.appendChild(outPanel);
+
+        function syncEditor() {
+          const val = textarea.value;
+          highlightPre.innerHTML = highlightPython(val);
+          const lineCount = Math.max(3, val.split('\n').length);
+          const lineHeightPx = isCompact ? 25.3 : 27;
+          const padPx = isCompact ? 28 : 32;
+          const targetHeight = Math.min(340, Math.max(96, lineCount * lineHeightPx + padPx));
+          editorWrap.style.minHeight = targetHeight + 'px';
+          highlightPre.style.minHeight = targetHeight + 'px';
+          highlightPre.scrollTop = textarea.scrollTop;
+          highlightPre.scrollLeft = textarea.scrollLeft;
+        }
+
+        textarea.addEventListener('input', syncEditor);
+        textarea.addEventListener('scroll', () => {
+          highlightPre.scrollTop = textarea.scrollTop;
+          highlightPre.scrollLeft = textarea.scrollLeft;
+        });
+
+        textarea.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const val = textarea.value;
+            if (e.shiftKey) {
+              const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+              if (val.slice(lineStart, lineStart + 4) === '    ') {
+                textarea.value = val.slice(0, lineStart) + val.slice(lineStart + 4);
+                textarea.selectionStart = Math.max(lineStart, start - 4);
+                textarea.selectionEnd = Math.max(lineStart, end - 4);
+                syncEditor();
+              }
+            } else {
+              textarea.value = val.slice(0, start) + '    ' + val.slice(end);
+              textarea.selectionStart = textarea.selectionEnd = start + 4;
+              syncEditor();
+            }
+          } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            runCode();
+          } else if (e.key === 'Escape') {
+            textarea.blur();
+          }
+        });
+
+        let activePromptCancel = null;
+
+        function askInlineInput(promptText) {
+          return new Promise((resolve) => {
+            stdinSlot.innerHTML = '';
+            const row = document.createElement('form');
+            row.className = 'code-stdin-row';
+
+            const lbl = document.createElement('span');
+            lbl.className = 'code-stdin-label';
+            lbl.textContent = promptText || 'กรอกข้อมูล:';
+
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'code-stdin-input';
+            inp.placeholder = 'พิมพ์ค่าแล้วกด Enter...';
+
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'submit';
+            submitBtn.className = 'code-btn run-btn';
+            submitBtn.textContent = 'ส่งค่า ↵';
+
+            row.appendChild(lbl);
+            row.appendChild(inp);
+            row.appendChild(submitBtn);
+            stdinSlot.appendChild(row);
+
+            let settled = false;
+            const finish = (val) => {
+              if (settled) return;
+              settled = true;
+              activePromptCancel = null;
+              stdinSlot.innerHTML = '';
+              outPre.textContent += (promptText ? String(promptText) : '') + String(val) + '\n';
+              if (window.Sk) window.Sk.execStart = new Date();
+              resolve(val);
+            };
+
+            activePromptCancel = () => finish('');
+
+            row.addEventListener('submit', (ev) => {
+              ev.preventDefault();
+              finish(inp.value);
+            });
+
+            setTimeout(() => inp.focus(), 10);
+          });
+        }
+
+        async function runCode() {
+          if (activePromptCancel) activePromptCancel();
+          outPanel.classList.add('show');
+          errSlot.innerHTML = '';
+          stdinSlot.innerHTML = '';
+          outPre.className = 'code-output-pre';
+          outPre.textContent = '';
+          outStatus.className = 'code-output-status is-running';
+          outStatus.textContent = '⏳ กำลังรันโค้ด...';
+          runBtn.disabled = true;
+
+          if (!window.PyClassroomRunner) {
+            outStatus.className = 'code-output-status is-error';
+            outStatus.textContent = '✕ ไม่พบตัวรัน Python';
+            errSlot.innerHTML = '<div class="code-output-error">ไม่พบไฟล์ ../assets/python/python_runner.js กรุณาตรวจสอบตำแหน่งไฟล์</div>';
+            runBtn.disabled = false;
+            return;
+          }
+
+          try {
+            const hasInput = /\binput\s*\(/.test(textarea.value);
+            const res = await window.PyClassroomRunner.run(textarea.value, {
+              interactive: true,
+              timeoutMs: hasInput ? 120000 : 4000,
+              onPrompt: askInlineInput
+            });
+
+            const displayText = res.transcript || res.output || '';
+            if (displayText.trim() !== '') {
+              outPre.className = 'code-output-pre';
+              outPre.textContent = displayText;
+            } else if (res.ok) {
+              outPre.className = 'code-output-pre is-empty';
+              outPre.textContent = '(รันสำเร็จ — โค้ดนี้ไม่มีคำสั่ง print() แสดงผล ลองเติม print(...) ดูได้เลย!)';
+            }
+
+            if (res.ok) {
+              outStatus.className = 'code-output-status';
+              outStatus.textContent = '✓ รันสำเร็จ (Output)';
+            } else {
+              outStatus.className = 'code-output-status is-error';
+              outStatus.textContent = '✕ พบข้อผิดพลาด (Error)';
+              const errDiv = document.createElement('div');
+              errDiv.className = 'code-output-error';
+              errDiv.textContent = res.error || 'เกิดข้อผิดพลาดระหว่างรันโค้ด';
+              errSlot.appendChild(errDiv);
+              if (res.hint) {
+                const hintDiv = document.createElement('div');
+                hintDiv.className = 'code-output-hint';
+                hintDiv.textContent = '💡 ' + res.hint;
+                errSlot.appendChild(hintDiv);
+              }
+            }
+          } catch (err) {
+            outStatus.className = 'code-output-status is-error';
+            outStatus.textContent = '✕ พบข้อผิดพลาด';
+            const errDiv = document.createElement('div');
+            errDiv.className = 'code-output-error';
+            errDiv.textContent = String(err);
+            errSlot.appendChild(errDiv);
+          } finally {
+            runBtn.disabled = false;
+          }
+        }
+
+        runBtn.addEventListener('click', runCode);
+
+        resetBtn.addEventListener('click', () => {
+          if (activePromptCancel) activePromptCancel();
+          textarea.value = originalCode;
+          syncEditor();
+          outPanel.classList.remove('show');
+          outPre.textContent = '';
+          errSlot.innerHTML = '';
+          stdinSlot.innerHTML = '';
+        });
+
+        copyBtn.addEventListener('click', () => {
+          const text = textarea.value;
+          const done = () => {
+            copyBtn.textContent = '✓ คัดลอกแล้ว';
+            setTimeout(() => { copyBtn.textContent = '📋 คัดลอก'; }, 1400);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => {
+              textarea.select();
+              document.execCommand('copy');
+              done();
+            });
+          } else {
+            textarea.select();
+            document.execCommand('copy');
+            done();
+          }
+        });
+
+        clearBtn.addEventListener('click', () => {
+          if (activePromptCancel) activePromptCancel();
+          outPanel.classList.remove('show');
+        });
+
+        syncEditor();
+      });
+    }
+
+    initInteractiveCodeWindows();
+    updateSlide(0);
+  </script>
+</body>
+</html>
